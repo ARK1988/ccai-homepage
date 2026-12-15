@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>دانشنامه CCAI — هوش مصنوعی مداربسته</title>
+<link>https://cc-ai.ir/blog/</link>
+<atom:link href="https://cc-ai.ir/feed.xml" rel="self" type="application/rss+xml"/>
+<description>مقالات تخصصی درباره تحلیل ویدیو با هوش مصنوعی، بینایی ماشین و دوربین مداربسته هوشمند</description>
+<language>fa-IR</language>
+<lastBuildDate>Tue, 15 Dec 2026 08:00:00 GMT</lastBuildDate>
+<item><title>هوش مصنوعی در دوربین مداربسته چیست؟ راهنمای جامع تحلیل ویدیویی هوشمند</title><link>https://cc-ai.ir/blog/what-is-ai-cctv-analytics/</link><guid>https://cc-ai.ir/blog/what-is-ai-cctv-analytics/</guid><pubDate>Tue, 15 Dec 2026 08:00:00 GMT</pubDate><description>راهنمای جامع تحلیل تصاویر دوربین مداربسته با هوش مصنوعی: تعریف، نحوه کار، وظایف اصلی بینایی ماشین، پردازش لحظه‌ای و آرشیوی، کاربردها در صنایع و آنچه برای شروع لازم است.</description></item>
+<item><title>پردازش در محل (Edge AI) یا پردازش ابری؟ مقایسه روش‌های تحلیل ویدیو</title><link>https://cc-ai.ir/blog/edge-vs-cloud-video-analytics/</link><guid>https://cc-ai.ir/blog/edge-vs-cloud-video-analytics/</guid><pubDate>Tue, 15 Dec 2026 08:00:00 GMT</pubDate><description>مقایسه پردازش در محل (Edge AI) و پردازش ابری برای تحلیل تصاویر دوربین مداربسته با هوش مصنوعی: پهنای باند، تأخیر، حریم خصوصی، وابستگی به اینترنت، هزینه و مقیاس‌پذیری.</description></item>
+<item><title>تفاوت دوربین مداربسته سنتی و نظارت تصویری هوشمند</title><link>https://cc-ai.ir/blog/traditional-cctv-vs-ai-video-analytics/</link><guid>https://cc-ai.ir/blog/traditional-cctv-vs-ai-video-analytics/</guid><pubDate>Tue, 15 Dec 2026 08:00:00 GMT</pubDate><description>نظارت تصویری (Video Surveillance) و تحلیل ویدیویی (Video Analytics) چه تفاوتی دارند؟ مقایسه دوربین مداربسته سنتی، تشخیص حرکت، دوربین‌های هوشمند و تحلیل هوشمند روی دوربین‌های موجود.</description></item>
+<item><title>چالش‌ها و محدودیت‌های تحلیل ویدیو با هوش مصنوعی و راه‌های کاهش آن‌ها</title><link>https://cc-ai.ir/blog/ai-video-analytics-limitations/</link><guid>https://cc-ai.ir/blog/ai-video-analytics-limitations/</guid><pubDate>Tue, 15 Dec 2026 08:00:00 GMT</pubDate><description>تحلیل تصاویر دوربین مداربسته با هوش مصنوعی در چه شرایطی خطا می‌کند؟ وضوح و جانمایی دوربین (استاندارد DORI)، نور و شب، پوشیدگی، تفاوت محیط، هشدار کاذب، توان پردازشی و حریم خصوصی.</description></item>
+</channel>
+</rss>

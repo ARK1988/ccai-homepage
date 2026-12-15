@@ -1,0 +1,9 @@
+# robots.txt — https://cc-ai.ir
+# Policy (documented in _docs/IMPLEMENTATION-REPORT.md): all search engines and AI search/answer
+# crawlers are welcome. No crawler is restricted. Changing this requires owner approval.
+# Note: Cloudflare may prepend its own managed "content signals" block to this file.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://cc-ai.ir/sitemap.xml

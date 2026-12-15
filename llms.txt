@@ -1,0 +1,58 @@
+# CCAI — هوش مصنوعی مداربسته (Close Circuit Artificial Intelligence)
+
+> CCAI is an Iranian AI video analytics system for CCTV cameras. It connects to a site's existing cameras and NVR/DVR recorders, processes video on-premises with computer vision models, detects events in real time and in recorded footage, and delivers alerts (SMS or common messengers) and reports. Website language: Persian (fa-IR).
+
+> CCAI (هوش مصنوعی مداربسته) سامانه‌ای برای تحلیل هوشمند تصاویر دوربین‌های مداربسته با هوش مصنوعی و بینایی ماشین است. CCAI به دوربین‌ها و دستگاه‌های ضبط موجود متصل می‌شود، تصاویر را در محل مشتری پردازش می‌کند و رخدادهای مهم را به‌صورت لحظه‌ای و از ویدیوهای ضبط‌شده تشخیص می‌دهد.
+
+Key facts (as published on cc-ai.ir):
+- Current capabilities: object detection and classification, face detection and recognition (including facial expression), license plate recognition (ANPR/LPR), pose estimation (fall detection, fights, specific gestures), image segmentation, restricted-zone/intrusion detection, real-time alerts, historical video analysis, reporting.
+- Project-based applications (require per-site data and tuning): PPE/helmet detection, defined suspicious-behaviour scenarios, traffic and vehicle analytics, visual defect detection.
+- Not part of the announced feature set (feasibility review only): fire and smoke detection, people/vehicle counting, general anomaly detection.
+- Industries: access control and office buildings, retail, construction, manufacturing, transportation/parking/smart city, healthcare and elderly care.
+- Deployment: on-premises processing; integrates with cameras and storage devices from various vendors; scalable; customisable events and reports.
+- Packages (perpetual licence, prices in Iranian toman, final price depends on camera count): Basic (up to 4 cameras) 73–118 million; Professional (5–8 cameras, includes real-time alerts) 158–218 million; Enterprise (9+ cameras) from 345 million. First 6 months of support free.
+- Team active since 1397 SH (2018/2019); based at the Nextra (نکسترا) innovation center, University of Tehran Technical Campus (old Mechanical Engineering faculty), North Kargar St., Tehran, Iran. Phone/Telegram: +98 933 526 2523.
+
+## Main pages
+
+- [Home — CCAI AI video analytics for CCTV](https://cc-ai.ir/): CCAI تصاویر دوربین‌های مداربسته موجود را در محل و با هوش مصنوعی تحلیل می‌کند: تشخیص چهره، پلاک‌خوان، تشخیص سقوط، ورود به محدوده و هشدار لحظه‌ای. درخواست دمو.
+- [قابلیت‌های هوش مصنوعی برای دوربین مداربسته | CCAI](https://cc-ai.ir/capabilities/): فهرست قابلیت‌های CCAI برای تحلیل تصاویر دوربین مداربسته با هوش مصنوعی: تشخیص اشیاء، تشخیص چهره، پلاک‌خوان، تشخیص سقوط، ناحیه‌بندی و تشخیص ورود به محدوده، با وضعیت شفاف هر قابلیت.
+- [کاربرد هوش مصنوعی مداربسته در صنایع | CCAI](https://cc-ai.ir/industries/): کاربردهای هوش مصنوعی و تحلیل تصاویر دوربین مداربسته در ساختمان‌های اداری، فروشگاه‌ها، کارگاه‌های ساختمانی، کارخانه‌ها، حمل‌ونقل و شهر هوشمند، بیمارستان‌ها و صنایع دیگر با CCAI.
+- [فناوری و معماری CCAI؛ پردازش در محل و تحلیل لحظه‌ای ویدیو | CCAI](https://cc-ai.ir/technology/): معماری فنی CCAI: اتصال به دوربین‌ها و NVR موجود، پردازش تصاویر در محل (Edge AI)، مدل‌های بینایی ماشین، تحلیل لحظه‌ای و آرشیوی، هشدار و گزارش، مقیاس‌پذیری و حریم خصوصی.
+- [قیمت و بسته‌های هوش مصنوعی مداربسته CCAI](https://cc-ai.ir/pricing/): بسته‌های CCAI با لایسنس دائمی: پایه (تا ۴ دوربین) ۷۳ تا ۱۱۸، حرفه‌ای (۵ تا ۸ دوربین) ۱۵۸ تا ۲۱۸ و سازمانی (۹+ دوربین) از ۳۴۵ میلیون تومان؛ شامل نصب، آموزش و ۶ ماه پشتیبانی رایگان.
+- [درباره CCAI؛ تیم هوش مصنوعی و پردازش تصویر از سال ۱۳۹۷](https://cc-ai.ir/about/): CCAI یک تیم متخصص هوش مصنوعی است که از سال ۱۳۹۷ در زمینه پردازش تصویر فعالیت می‌کند و در مرکز نوآوری نکسترا، پردیس فنی دانشگاه تهران، راهکارهای تحلیل هوشمند دوربین مداربسته ارائه می‌دهد.
+- [تماس با CCAI | هوش مصنوعی مداربسته](https://cc-ai.ir/contact/): راه‌های تماس با CCAI: تلفن و تلگرام ۰۹۳۳۵۲۶۲۵۲۳، نشانی مرکز نوآوری نکسترا در پردیس فنی دانشگاه تهران، و فرم آنلاین درخواست دمو، مشاوره و سفارش.
+- [درخواست دمو و مشاوره فنی هوش مصنوعی مداربسته | CCAI](https://cc-ai.ir/demo/): درخواست دمو و مشاوره فنی CCAI: نیاز خود را ثبت کنید تا امکان هوشمندسازی دوربین‌های مداربسته موجودتان با هوش مصنوعی بررسی و بسته مناسب پیشنهاد شود.
+- [پرسش‌های متداول هوش مصنوعی مداربسته و تحلیل ویدیو | CCAI](https://cc-ai.ir/faq/): پاسخ پرسش‌های رایج درباره تحلیل تصاویر دوربین مداربسته با هوش مصنوعی: اتصال به دوربین‌های موجود، پردازش در محل یا ابری، تشخیص رفتار غیرعادی، هشدار لحظه‌ای، حریم خصوصی و هزینه.
+- [سیاست حریم خصوصی | CCAI](https://cc-ai.ir/privacy/): سیاست حریم خصوصی وب‌سایت CCAI: اطلاعاتی که جمع‌آوری می‌شود، فرم‌های آنلاین، نحوه استفاده از اطلاعات و رویکرد CCAI به داده‌های تصویری در پروژه‌ها.
+- [دانشنامه تحلیل ویدیو با هوش مصنوعی و دوربین مداربسته هوشمند | CCAI](https://cc-ai.ir/blog/): مقالات تخصصی CCAI درباره هوش مصنوعی در دوربین مداربسته، تحلیل ویدیویی هوشمند، بینایی ماشین، پردازش در محل (Edge AI) و چالش‌های اجرای عملی.
+
+## Capabilities (قابلیت‌ها)
+
+- [تشخیص و طبقه‌بندی اشیاء در تصاویر دوربین مداربسته | CCAI](https://cc-ai.ir/capabilities/object-detection/): تشخیص اشیاء (Object Detection) در CCAI: شناسایی و دسته‌بندی انسان، خودرو و اشیای مختلف در تصاویر دوربین مداربسته؛ پایه کنترل تردد، تشخیص ورود به محدوده و تحلیل ترافیک.
+- [تشخیص و شناسایی چهره با دوربین مداربسته | CCAI](https://cc-ai.ir/capabilities/face-recognition/): تشخیص چهره با هوش مصنوعی در CCAI: یافتن چهره در تصاویر دوربین مداربسته، شناسایی هویت افراد تعریف‌شده و تحلیل حالت چهره برای کنترل تردد و حضور و غیاب، با پردازش در محل.
+- [پلاک‌خوان هوشمند (ANPR/LPR) با دوربین مداربسته | CCAI](https://cc-ai.ir/capabilities/license-plate-recognition/): پلاک‌خوان هوشمند CCAI: تشخیص پلاک خودرو در تصاویر دوربین مداربسته و خواندن شماره آن با هوش مصنوعی (ANPR/LPR) برای کنترل تردد خودروها، مدیریت پارکینگ و ثبت ورود و خروج.
+- [تخمین حالت بدن و تشخیص سقوط با هوش مصنوعی | CCAI](https://cc-ai.ir/capabilities/pose-estimation/): تخمین حالت بدن (Pose Estimation) در CCAI: استخراج اسکلت بدن از تصاویر دوربین مداربسته برای تشخیص سقوط و زمین‌خوردن، درگیری و ژست‌های خاص و اعلام هشدار به افراد مسئول.
+- [ناحیه‌بندی تصویر (Image Segmentation) در تحلیل ویدیو | CCAI](https://cc-ai.ir/capabilities/image-segmentation/): ناحیه‌بندی تصویر در CCAI: تفکیک تصاویر دوربین مداربسته به نواحی و پیکسل‌های برچسب‌دار برای تعیین مرز دقیق اشیاء و تحلیل جداگانه هر شیء؛ تفاوت با تشخیص اشیاء و کاربردها.
+- [تشخیص ورود به محدوده ممنوعه با دوربین مداربسته | CCAI](https://cc-ai.ir/capabilities/intrusion-detection/): تشخیص ورود به محدوده با هوش مصنوعی در CCAI: تعریف ناحیه روی تصویر دوربین مداربسته و ثبت یا اعلام ورود افراد و خودروها به نواحی ممنوعه یا خطرناک، با هشدار کاذب کمتر از تشخیص حرکت.
+
+## Industries (کاربرد در صنایع)
+
+- [کنترل تردد هوشمند و حضور و غیاب با دوربین مداربسته | CCAI](https://cc-ai.ir/industries/corporate-buildings/): کنترل تردد هوشمند با CCAI: مدیریت خودکار ورود و خروج افراد و خودروها در ساختمان‌های اداری و سازمان‌ها با تشخیص چهره، پلاک‌خوان و محدوده، ثبت ساعات حضور پرسنل و گزارش ترددهای غیرمجاز.
+- [هوش مصنوعی مداربسته برای فروشگاه‌ها و مراکز خرید | CCAI](https://cc-ai.ir/industries/retail/): تحلیل تصاویر دوربین مداربسته فروشگاه با هوش مصنوعی: درک رفتار مشتریان، کاهش زمان انتظار در صف، بهینه‌سازی چیدمان قفسه‌ها و کمک به پیشگیری از سرقت با CCAI.
+- [ایمنی کارگاه ساختمانی با هوش مصنوعی و دوربین مداربسته | CCAI](https://cc-ai.ir/industries/construction/): هوش مصنوعی مداربسته برای پروژه‌های عمرانی: تشخیص ورود به محدوده خطر، استفاده از کلاه ایمنی، حالت بدن پرخطر و پایش پیشرفت کار با CCAI؛ کاهش حوادث و مدیریت دقیق‌تر منابع.
+- [هوش مصنوعی و بینایی ماشین برای کارخانه‌ها و خطوط تولید | CCAI](https://cc-ai.ir/industries/manufacturing/): تحلیل تصاویر دوربین مداربسته در کارخانه با CCAI: شناسایی عیوب ظاهری محصول، تحلیل فرایند تولید و کشف گلوگاه‌ها، و پایش ایمنی کارکنان؛ کاهش ضایعات و افزایش بهره‌وری.
+- [هوش مصنوعی مداربسته برای حمل‌ونقل، ترافیک، پارکینگ و شهر هوشمند | CCAI](https://cc-ai.ir/industries/transportation/): تحلیل تصاویر دوربین‌های شهری و پارکینگ با CCAI: شناسایی خودروها برای تشخیص سریع تصادف، مدیریت ترافیک و پارکینگ و پلاک‌خوان؛ کاهش زمان سفر و افزایش ایمنی در شهر هوشمند.
+- [تشخیص سقوط بیماران و سالمندان با دوربین مداربسته و هوش مصنوعی | CCAI](https://cc-ai.ir/industries/healthcare/): هوش مصنوعی مداربسته برای بیمارستان‌ها و مراکز نگهداری سالمندان: تشخیص سقوط و زمین‌خوردن با تحلیل حالت بدن و اعلام فوری به کادر درمان با CCAI، با پردازش تصاویر در محل.
+
+## Knowledge base (دانشنامه)
+
+- [هوش مصنوعی در دوربین مداربسته چیست؟ راهنمای جامع تحلیل ویدیو | CCAI](https://cc-ai.ir/blog/what-is-ai-cctv-analytics/): راهنمای جامع تحلیل تصاویر دوربین مداربسته با هوش مصنوعی: تعریف، نحوه کار، وظایف اصلی بینایی ماشین، پردازش لحظه‌ای و آرشیوی، کاربردها در صنایع و آنچه برای شروع لازم است.
+- [Edge AI یا پردازش ابری؟ مقایسه روش‌های تحلیل ویدیو مداربسته | CCAI](https://cc-ai.ir/blog/edge-vs-cloud-video-analytics/): مقایسه پردازش در محل (Edge AI) و پردازش ابری برای تحلیل تصاویر دوربین مداربسته با هوش مصنوعی: پهنای باند، تأخیر، حریم خصوصی، وابستگی به اینترنت، هزینه و مقیاس‌پذیری.
+- [تفاوت دوربین مداربسته سنتی و نظارت تصویری هوشمند با هوش مصنوعی | CCAI](https://cc-ai.ir/blog/traditional-cctv-vs-ai-video-analytics/): نظارت تصویری (Video Surveillance) و تحلیل ویدیویی (Video Analytics) چه تفاوتی دارند؟ مقایسه دوربین مداربسته سنتی، تشخیص حرکت، دوربین‌های هوشمند و تحلیل هوشمند روی دوربین‌های موجود.
+- [چالش‌ها و محدودیت‌های تحلیل ویدیو با هوش مصنوعی | CCAI](https://cc-ai.ir/blog/ai-video-analytics-limitations/): تحلیل تصاویر دوربین مداربسته با هوش مصنوعی در چه شرایطی خطا می‌کند؟ وضوح و جانمایی دوربین (استاندارد DORI)، نور و شب، پوشیدگی، تفاوت محیط، هشدار کاذب، توان پردازشی و حریم خصوصی.
+
+## Optional
+
+- [Full text of the site for LLMs](https://cc-ai.ir/llms-full.txt): all page content as plain text.
+- [Sitemap](https://cc-ai.ir/sitemap.xml)
