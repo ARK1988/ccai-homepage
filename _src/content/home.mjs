@@ -1,4 +1,5 @@
-import { site, capabilities, industries, plans, platformFeatures } from './site.mjs';
+import { site, capabilities, industries, useCases, platformFeatures } from './site.mjs';
+import { pricing as PR } from './pricing.mjs';
 import { icon, capCard, indCard, cta, faqList, video, abs } from '../lib.mjs';
 import { articles } from './blog.mjs';
 
@@ -7,8 +8,8 @@ const homeFaq = [
   ['آیا برای استفاده از CCAI باید دوربین‌ها را عوض کنیم؟', 'معمولاً خیر. CCAI برای اتصال به دوربین‌ها و دستگاه‌های ذخیره‌ساز (NVR/DVR) برندهای مختلف طراحی شده است. کیفیت تصویر، زاویه و نور هر دوربین پیش از اجرا بررسی می‌شود؛ ممکن است برای برخی قابلیت‌ها مانند پلاک‌خوانی یا تشخیص چهره، جابه‌جایی یا تنظیم دوربین لازم باشد.'],
   ['آیا تصاویر برای پردازش به اینترنت یا فضای ابری ارسال می‌شوند؟', 'خیر. پردازش تصاویر در CCAI در محل مشتری انجام می‌شود و برای تحلیل، ارسال ویدیو به سرویس ابری لازم نیست. تنها هشدارها و گزارش‌ها برای کاربران مجاز ارسال یا نمایش داده می‌شوند.'],
   ['آیا CCAI ویدیوهای ضبط‌شده قبلی را هم تحلیل می‌کند؟', 'بله. CCAI علاوه بر پردازش لحظه‌ای تصاویر زنده، امکان شناسایی و گزارش‌گیری از رخدادهای گذشته را نیز فراهم می‌کند.'],
-  ['هزینه راه‌اندازی CCAI چقدر است؟', `بسته‌های CCAI با لایسنس دائمی ارائه می‌شوند: بسته پایه (حداکثر ۴ دوربین) ۷۳ تا ۱۱۸ میلیون تومان، بسته حرفه‌ای (۵ تا ۸ دوربین) ۱۵۸ تا ۲۱۸ میلیون تومان و بسته سازمانی (۹ دوربین و بیشتر) از ۳۴۵ میلیون تومان. قیمت نهایی به تعداد دوربین‌ها بستگی دارد. <a href="/pricing/">جزئیات بسته‌ها</a>`],
-  ['آیا CCAI هشدار لحظه‌ای ارسال می‌کند؟', 'بله. در بسته‌های حرفه‌ای و سازمانی، رخدادهای شناسایی‌شده به‌صورت لحظه‌ای از طریق پیامک یا پیام‌رسان‌های رایج به گوشی همراه اعلام می‌شوند. بسته پایه شامل گزارش‌گیری روزانه است.'],
+  ['هزینه راه‌اندازی CCAI چقدر است؟', `هزینه از دو جزء اصلی تشکیل می‌شود: سخت‌افزار پردازشی (از ${'$'}${PR.hardware[0].price.toLocaleString('en-US')} برای یک واحد Edge تا ۴ دوربین) و لایسنس دائمی نرم‌افزار که به تعداد دوربین‌ها و رخدادهای انتخابی بستگی دارد. ${PR.support.includedMonths === 6 ? '۶' : PR.support.includedMonths} ماه اول پشتیبانی رایگان است. برآورد پروژه خودتان را در <a href="/pricing-calculator/">محاسبه‌گر برآورد هزینه</a> ببینید.`],
+  ['آیا CCAI هشدار لحظه‌ای ارسال می‌کند؟', 'بله. رخدادهای شناسایی‌شده به‌صورت لحظه‌ای از طریق پیامک یا پیام‌رسان‌های رایج به گوشی همراه افراد مسئول اعلام و در گزارش‌ها ثبت می‌شوند.'],
 ];
 
 const body = `
@@ -135,17 +136,26 @@ const body = `
   </div>
 </section>
 
-<section class="section" id="packages">
+<section class="section" id="use-cases">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">راهکارها</p>
+      <h2>از قابلیت تا راهکار: مسائل واقعی که حل می‌شوند</h2>
+      <p>هر راهکار نشان می‌دهد چند قابلیت چگونه کنار هم یک مسئله امنیتی یا عملیاتی را حل می‌کنند.</p>
+    </div>
+    <div class="grid grid-4">${useCases.map((u) => `<div class="card linked reveal"><div class="icon-box">${icon(u.icon)}</div><h3><a class="stretched" href="/use-cases/${u.slug}/">${u.name}</a></h3><p>${u.short}</p></div>`).join('')}</div>
+  </div>
+</section>
+
+<section class="section soft" id="pricing">
   <div class="container">
     <div class="section-head center reveal">
-      <p class="eyebrow">بسته‌ها</p>
-      <h2>بسته‌های CCAI با لایسنس دائمی</h2>
-      <p>قیمت نهایی هر بسته در بازه اعلام‌شده و بسته به تعداد دوربین‌ها تعیین می‌شود. نصب، راه‌اندازی و آموزش در همه بسته‌ها گنجانده شده و پشتیبانی ۶ ماه اول رایگان است.</p>
+      <p class="eyebrow">قیمت (دلار)</p>
+      <h2>قیمت شفاف: سخت‌افزار، لایسنس و پشتیبانی</h2>
+      <p>سخت‌افزار پردازشی متناسب با تعداد دوربین‌ها و لایسنس دائمی نرم‌افزار بر اساس تعداد کانال و رخدادها. ${PR.support.includedMonths === 6 ? '۶' : PR.support.includedMonths} ماه اول پشتیبانی رایگان است.</p>
     </div>
-    <div class="grid grid-3 plans">${plans.map((p) => `<div class="card plan reveal${p.featured ? ' featured' : ''}">${p.featured ? '<span class="plan-tag">هشدار لحظه‌ای</span>' : ''}
-      <h3>${p.name}</h3><p class="cams">${p.cams}</p>
-      <p class="price">${p.price} <small>${p.unit}</small></p><p class="note">${p.license}</p>
-      <a class="btn btn-outline" href="/pricing/#${p.id}">جزئیات ${p.name}</a></div>`).join('')}</div>
+    <div class="grid grid-4">${PR.hardware.map((h) => `<div class="card plan reveal"><h3><bdi>${h.name}</bdi></h3><p class="cams">${h.kind === 'core' ? 'سرور مرکزی، تا ' + h.maxChannels.toLocaleString('fa-IR') : h.minChannels === 1 ? 'تا ' + h.maxChannels.toLocaleString('fa-IR') : h.minChannels.toLocaleString('fa-IR') + ' تا ' + h.maxChannels.toLocaleString('fa-IR')} دوربین</p><p class="price"><bdi class="usd">$${h.price.toLocaleString('en-US')}</bdi> <small>سخت‌افزار</small></p><p class="note">${h.fa}</p></div>`).join('')}</div>
+    <div class="btn-row" style="justify-content:center;margin-top:28px"><a class="btn btn-primary" href="/pricing-calculator/">محاسبه برآورد هزینه پروژه ${icon('arrow')}</a><a class="btn btn-outline" href="/pricing/">جزئیات قیمت</a></div>
   </div>
 </section>
 
@@ -193,6 +203,5 @@ export default {
     inLanguage: 'fa-IR',
     publisher: { '@id': `${site.url}/#organization` },
     featureList: capabilities.filter((c) => c.status === 'core').map((c) => `${c.name} (${c.en})`),
-    offers: { '@type': 'AggregateOffer', priceCurrency: 'IRR', lowPrice: plans[0].min, offerCount: plans.length, url: abs('/pricing/') },
   }],
 };

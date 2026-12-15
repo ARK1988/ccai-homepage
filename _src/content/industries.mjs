@@ -1,11 +1,24 @@
-import { site, industries } from './site.mjs';
-import { icon, badge, cta, faqList, scene, capBySlug, capHref, capLink, indBySlug, relatedList, abs, indCard } from '../lib.mjs';
+import { site, industries, useCases } from './site.mjs';
+import { icon, badge, cta, faqList, faqSchema, scene, capBySlug, capHref, capLink, indBySlug, relatedList, abs, indCard } from '../lib.mjs';
+import { deep, newIndustryPages } from './industry-details.mjs';
+import { useCaseIndustries } from './use-cases.mjs';
+
+const ARCH = { edge: 'لبه (Edge)', core: 'مرکزی (Core)', hybrid: 'ترکیبی (Hybrid)' };
 
 // events: [eventText, [capSlugs], status]
 function indPage({ slug, title, description, lead, challenges, data, events, value, extra = '', faq, secondImage }) {
   const ind = indBySlug(slug);
   const path = `/industries/${slug}/`;
   const caps = [...new Set(events.flatMap((e) => e[1]))];
+  const dp = deep[slug];
+  const ucs = useCases.filter((u) => useCaseIndustries[u.slug].includes(slug));
+  const heroMedia = ind.image
+    ? `<div class="viewfinder"><div class="vf-bar"><span>CCAI · ${ind.en.toUpperCase()}</span><span>ILLUSTRATIVE</span></div>${scene(ind.image, ind.imageAlt, { eager: true, sizes: '(max-width: 900px) 100vw, 480px' })}</div>`
+    : `<div class="viewfinder"><div class="vf-bar"><span>CCAI · ${ind.en.toUpperCase()}</span><span>AT A GLANCE</span></div><div class="glance"><div class="icon-box">${icon(ind.icon)}</div><dl>
+        <div><dt>قابلیت‌های به‌کاررفته</dt><dd>${caps.length} قابلیت</dd></div>
+        <div><dt>راهکارهای مرتبط</dt><dd>${ucs.length} راهکار</dd></div>
+        <div><dt>معماری پیشنهادی</dt><dd>${ARCH[dp.arch[0]]}</dd></div>
+        <div><dt>شروع کار</dt><dd>ارزیابی فنی روی تصاویر واقعی</dd></div></dl></div></div>`;
   const body = `
 <section class="page-hero with-media">
   <div class="container">
@@ -16,10 +29,10 @@ function indPage({ slug, title, description, lead, challenges, data, events, val
       <p class="lead">${lead}</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="/demo/">درخواست دمو و مشاوره ${icon('arrow')}</a>
-        <a class="btn btn-ghost" href="/pricing/">بسته‌ها و قیمت</a>
+        <a class="btn btn-ghost" href="/pricing-calculator/">برآورد هزینه</a>
       </div>
     </div>
-    <div class="viewfinder"><div class="vf-bar"><span>CCAI · ${ind.en.toUpperCase()}</span><span>ILLUSTRATIVE</span></div>${scene(ind.image, ind.imageAlt, { eager: true, sizes: '(max-width: 900px) 100vw, 480px' })}</div>
+    ${heroMedia}
   </div>
 </section>
 <section class="section">
@@ -44,27 +57,45 @@ function indPage({ slug, title, description, lead, challenges, data, events, val
       ${secondImage ? `<figure>${scene(secondImage[0], secondImage[1], { sizes: '(max-width: 1000px) 100vw, 780px' })}<figcaption>${secondImage[1]}</figcaption></figure>` : ''}
 
       <h2>هشدار و گزارش‌گیری</h2>
-      <p>رخدادهای شناسایی‌شده در لحظه، در بسته‌های حرفه‌ای و سازمانی، از طریق پیامک یا پیام‌رسان‌های رایج به گوشی افراد مسئول اعلام می‌شوند. همه رخدادها، چه لحظه‌ای و چه از تصاویر گذشته، در گزارش‌های کاربرپسند روی گوشی یا رایانه و از داخل یا خارج مجموعه در دسترس‌اند. گزارش‌ها و رخدادهای جدید متناسب با نیاز مجموعه قابل تعریف‌اند.</p>
+      <p>رخدادهای شناسایی‌شده در لحظه، از طریق پیامک یا پیام‌رسان‌های رایج به گوشی افراد مسئول اعلام می‌شوند. همه رخدادها، چه لحظه‌ای و چه از تصاویر گذشته، در گزارش‌های کاربرپسند روی گوشی یا رایانه و از داخل یا خارج مجموعه در دسترس‌اند. گزارش‌ها و رخدادهای جدید متناسب با نیاز مجموعه قابل تعریف‌اند.</p>
 
       <h2>ارزش عملیاتی و کسب‌وکاری</h2>
       <ul class="checklist">${value.map((v) => `<li>${v}</li>`).join('')}</ul>
       ${extra}
 
+      <h2 id="use-cases">راهکارهای پیشنهادی برای این صنعت</h2>
+      <ul>${ucs.map((u) => `<li><a href="/use-cases/${u.slug}/">${u.name}</a>: ${u.short}</li>`).join('')}</ul>
+
+      <h2 id="cameras">سناریوهای رایج جانمایی دوربین</h2>
+      <ul>${dp.cameras.map((x) => `<li>${x}</li>`).join('')}</ul>
+
+      <h2 id="architecture">معماری مناسب: ${ARCH[dp.arch[0]]}</h2>
+      <p>${dp.arch[1]} برای مقایسه معماری‌ها، <a href="/technology/#architectures">فناوری و معماری CCAI</a> را ببینید و برای برآورد اولیه از <a href="/pricing-calculator/">محاسبه‌گر هزینه</a> استفاده کنید.</p>
+
+      <h2 id="technical">ملاحظات فنی</h2>
+      <ul>${dp.tech.map((x) => `<li>${x}</li>`).join('')}</ul>
+
+      <h2 id="pilots">ایده‌های پروژه آزمایشی (پایلوت)</h2>
+      <p>بهترین راه سنجش ارزش هوش مصنوعی مداربسته، اجرای آزمایشی روی دوربین‌های واقعی و اندازه‌گیری نتیجه است. نمونه‌هایی که برای این صنعت پیشنهاد می‌کنیم:</p>
+      <ul class="checklist">${dp.pilots.map((x) => `<li>${x}</li>`).join('')}</ul>
+      <p class="small-note">این موارد پیشنهاد اجرای آزمایشی‌اند، نه گزارش پروژه‌های انجام‌شده.</p>
+
       <h2 id="faq">پرسش‌های متداول</h2>
       ${faqList(faq)}
-      <p class="meta-line" style="color:var(--muted)">آخرین به‌روزرسانی: ۲۴ آذر ۱۴۰۵ · نوشته تیم فنی CCAI</p>
+      <p class="meta-line" style="color:var(--muted)">آخرین به‌روزرسانی: ۲۴ آذر ۱۴۰۵، نوشته تیم فنی CCAI</p>
     </article>
     <aside class="aside">
+      ${relatedList('راهکارهای مرتبط', ucs.map((u) => [u.name, `/use-cases/${u.slug}/`]))}
       ${relatedList('قابلیت‌های به‌کاررفته', caps.map((s) => { const c = capBySlug(s); return [c.name, capHref(c)]; }))}
       ${relatedList('صنایع دیگر', industries.filter((i) => i.page && i.slug !== slug).map((i) => [i.name, `/industries/${i.slug}/`]))}
-      <div class="card"><h2>شروع با دوربین‌های فعلی</h2><p>تعداد دوربین‌ها و رخدادهای مهم برایتان را بگویید تا راهکار و بسته مناسب پیشنهاد شود.</p><a class="btn btn-dark" href="/demo/">درخواست دمو</a></div>
+      <div class="card"><h2>شروع با دوربین‌های فعلی</h2><p>تعداد دوربین‌ها و رخدادهای مهم برایتان را بگویید تا راهکار و معماری مناسب پیشنهاد شود.</p><a class="btn btn-dark" href="/demo/">درخواست ارزیابی پروژه</a></div>
     </aside>
   </div>
 </section>
-${cta()}`;
+${cta({ title: `ارزیابی پروژه برای ${ind.name}`, text: 'جانمایی دوربین‌ها و رخدادهای مهم را بگویید تا امکان‌پذیری، معماری و برآورد هزینه بررسی شود.', primary: ['درخواست ارزیابی پروژه', '/demo/'], secondary: ['برآورد هزینه', '/pricing-calculator/'] })}`;
   return {
     path, type: 'industry', title, description, body,
-    image: `/assets/img/scenes/${ind.image}-1280.webp`,
+    ...(ind.image ? { image: `/assets/img/scenes/${ind.image}-1280.webp` } : {}),
     breadcrumbs: [['کاربرد در صنایع', '/industries/'], [ind.name, path]],
     schema: [{
       '@type': 'Service', '@id': `${abs(path)}#service`,
@@ -72,7 +103,7 @@ ${cta()}`;
       serviceType: 'AI video analytics', description,
       provider: { '@id': `${site.url}/#organization` }, areaServed: { '@type': 'Country', name: 'Iran' },
       audience: { '@type': 'BusinessAudience', name: ind.name }, url: abs(path),
-    }],
+    }, { ...faqSchema(faq, `${abs(path)}#faq`), isPartOf: { '@id': `${abs(path)}#webpage` } }],
   };
 }
 
@@ -235,6 +266,7 @@ indPage({
     ['حریم خصوصی بیماران چگونه حفظ می‌شود؟', 'تشخیص سقوط بر پایه حرکت بدن انجام می‌شود و به شناسایی هویت نیازی ندارد. پردازش تصاویر در CCAI در محل انجام می‌شود و دسترسی به تصاویر و گزارش‌ها به افراد مجاز محدود می‌شود. محل نصب دوربین‌ها باید با مقررات و سیاست‌های مرکز درمانی هماهنگ باشد.'],
   ],
 }),
+...newIndustryPages.map(indPage),
 ];
 
 // ---------------------------------------------------------------- Hub
@@ -250,22 +282,14 @@ const hubBody = `
 </section>
 <section class="section">
   <div class="container">
-    <div class="section-head"><h2>صنایع اصلی</h2><p>برای هر صنعت، چالش‌ها، رخدادهای قابل تشخیص، نحوه هشدار و گزارش و ارزش کسب‌وکاری را توضیح داده‌ایم.</p></div>
+    <div class="section-head"><h2>صنایع</h2><p>برای هر صنعت، چالش‌ها، رخدادهای قابل تشخیص، جانمایی دوربین، معماری مناسب، ملاحظات فنی و ایده‌های پروژه آزمایشی را توضیح داده‌ایم.</p></div>
     <div class="grid grid-3">${industries.filter((i) => i.page).map((i) => indCard(i)).join('')}</div>
   </div>
 </section>
 <section class="section soft">
-  <div class="container">
-    <div class="section-head"><h2>صنایع دیگر</h2><p>در این صنایع، کاربردها بر پایه همان قابلیت‌های اصلی CCAI تعریف می‌شوند. به دلیل شرایط ویژه هر محیط، اجرای آن‌ها با امکان‌سنجی روی تصاویر واقعی آغاز می‌شود.</p></div>
-    <div class="grid grid-3">${others.map((i) => `<div class="card reveal" id="${i.slug}"><div class="icon-box">${icon(i.icon)}</div><h3>${i.name}</h3><p class="en" style="font-size:.9rem;margin-bottom:6px">${i.en}</p><p>${i.short}</p></div>`).join('')}</div>
-    <div class="prose" style="margin-top:36px">
-      <h3>انبارها و لجستیک</h3>
-      <p>در انبارها، ${capLink('license-plate-recognition', 'پلاک‌خوانی')} ورود و خروج کامیون‌ها را ثبت می‌کند، ${capLink('intrusion-detection', 'تشخیص ورود به محدوده')} نواحی ممنوعه و مسیرهای لیفتراک را پایش می‌کند و ${capLink('pose-estimation', 'تحلیل حالت بدن')} به تشخیص حوادث مرتبط با کارکنان کمک می‌کند.</p>
-      <h3>نفت، گاز و پتروشیمی</h3>
-      <p>در تأسیسات نفت، گاز و پتروشیمی، پایش محدوده‌های حساس، ایمنی کارکنان و ${capLink('ppe-detection', 'تجهیزات ایمنی فردی')} اهمیت ویژه دارد. ${capLink('fire-smoke-detection', 'تشخیص تصویری آتش و دود')} جزو قابلیت‌های اعلام‌شده فعلی نیست و در صورت نیاز پس از امکان‌سنجی، فقط به‌عنوان مکمل سامانه‌های استاندارد اعلام حریق بررسی می‌شود.</p>
-      <h3>زیرساخت‌های حیاتی</h3>
-      <p>برای تأسیسات حساس، پردازش تصاویر در محل یک مزیت کلیدی است: ویدیو برای تحلیل از مجموعه خارج نمی‌شود. کنترل دسترسی با ${capLink('face-recognition', 'تشخیص چهره')} و پلاک و پایش محدوده‌ها از کاربردهای اصلی است.</p>
-    </div>
+  <div class="container prose">
+    <h2>مراکز آموزشی، اماکن عمومی و صنایع دیگر</h2>
+    <p>در مدارس، دانشگاه‌ها، اماکن عمومی و صنایعی که در فهرست بالا نیستند، مسائل معمولاً همان مسائل آشناست: کنترل تردد، حفاظت محدوده‌ها، ایمنی افراد و بازبینی سریع رخدادها. برای این محیط‌ها از <a href="/use-cases/">راهکارها</a> شروع کنید؛ به‌ویژه ${'<a href="/use-cases/access-control/">کنترل تردد</a>'}، ${'<a href="/use-cases/perimeter-security/">حفاظت محیطی</a>'} و ${'<a href="/use-cases/multi-site-monitoring/">پایش متمرکز چند سایت</a>'}. در محیط‌هایی با حضور کودکان یا عموم مردم، ملاحظات حریم خصوصی و اطلاع‌رسانی اهمیت بیشتری دارد.</p>
   </div>
 </section>
 ${cta({ title: 'صنعت شما در این فهرست نیست؟', text: 'شرح دهید دوربین‌هایتان کجا نصب شده‌اند و چه رخدادهایی برایتان مهم است تا امکان‌پذیری آن بررسی شود.', primary: ['درخواست مشاوره فنی', '/demo/'] })}`;
@@ -273,7 +297,7 @@ ${cta({ title: 'صنعت شما در این فهرست نیست؟', text: 'شر�
 pages.unshift({
   path: '/industries/', type: 'page',
   title: 'کاربرد هوش مصنوعی مداربسته در صنایع | CCAI',
-  description: 'کاربردهای هوش مصنوعی و تحلیل تصاویر دوربین مداربسته در ساختمان‌های اداری، فروشگاه‌ها، کارگاه‌های ساختمانی، کارخانه‌ها، حمل‌ونقل و شهر هوشمند، بیمارستان‌ها و صنایع دیگر با CCAI.',
+  description: 'کاربردهای هوش مصنوعی و تحلیل تصاویر دوربین مداربسته در ساختمان‌های اداری، فروشگاه‌ها، کارگاه‌ها، کارخانه‌ها، حمل‌ونقل، بیمارستان‌ها، انبار و لجستیک، نفت و گاز و زیرساخت‌های حیاتی با CCAI.',
   body: hubBody,
   breadcrumbs: [['کاربرد در صنایع', '/industries/']],
   schema: [{

@@ -20,6 +20,10 @@ export const site = {
   foundedFa: '۱۳۹۷',
   // Existing order form (Google Forms) — preserved from the original site.
   orderForm: 'https://docs.google.com/forms/d/e/1FAIpQLSdR6o1UemzYiCWYuXqNb71hiKBjdGN9dy5qCgPms7ulKyF4gg/viewform?usp=preview',
+  // Same Google Form, opened pre-filled by the pricing calculator (the visitor submits it on Google's page).
+  // Field entry IDs read from the public form on 2026-12-15. If the form is edited, re-check them.
+  orderFormBase: 'https://docs.google.com/forms/d/e/1FAIpQLSdR6o1UemzYiCWYuXqNb71hiKBjdGN9dy5qCgPms7ulKyF4gg/viewform',
+  orderFormFields: { name: 'entry.270332419', phone: 'entry.1467213912', company: 'entry.1525645471', cameras: 'entry.1593534798', events: 'entry.1776598856', notes: 'entry.1336947431' },
   logo: '/assets/img/logo-512.png',
   ogImage: '/assets/img/og-ccai.jpg',
   buildDate: '2026-12-15',
@@ -28,11 +32,12 @@ export const site = {
 
 export const nav = [
   ['قابلیت‌ها', '/capabilities/'],
-  ['کاربرد در صنایع', '/industries/'],
+  ['راهکارها', '/use-cases/'],
+  ['صنایع', '/industries/'],
   ['فناوری', '/technology/'],
-  ['بسته‌ها و قیمت', '/pricing/'],
+  ['قیمت', '/pricing/'],
+  ['برآورد هزینه', '/pricing-calculator/'],
   ['دانشنامه', '/blog/'],
-  ['پرسش‌های متداول', '/faq/'],
   ['درباره ما', '/about/'],
   ['تماس', '/contact/'],
 ];
@@ -53,23 +58,23 @@ export const capabilities = [
     short: 'تفکیک پیکسل‌به‌پیکسل تصویر و تعیین مرز دقیق اشیاء برای تحلیل‌هایی که دقت مکانی بالا می‌خواهند.' },
   { slug: 'intrusion-detection', page: true, status: 'core', icon: 'zone', name: 'تشخیص ورود به محدوده', en: 'Intrusion & Restricted-Zone Detection',
     short: 'تعریف محدوده روی تصویر دوربین و ثبت یا اعلام ورود افراد و خودروها به نواحی غیرمجاز یا خطرناک.' },
-  { slug: 'historical-analysis', page: false, href: '/technology/#historical', status: 'core', icon: 'history', name: 'تحلیل ویدیوهای ضبط‌شده', en: 'Historical Video Analysis',
+  { slug: 'historical-analysis', page: true, status: 'core', icon: 'history', name: 'تحلیل ویدیوهای ضبط‌شده', en: 'Historical Video Analysis',
     short: 'استخراج رخدادها از تصاویر آرشیوی، علاوه بر پردازش لحظه‌ای تصاویر زنده.' },
-  { slug: 'ppe-detection', page: false, status: 'project', icon: 'hardhat', name: 'تشخیص تجهیزات ایمنی (کلاه ایمنی)', en: 'PPE Detection',
+  { slug: 'ppe-detection', page: true, status: 'project', icon: 'hardhat', name: 'تشخیص تجهیزات ایمنی (کلاه ایمنی)', en: 'PPE Detection',
     short: 'تشخیص استفاده یا عدم استفاده از کلاه ایمنی در کارگاه؛ برای شرایط هر کارگاه تنظیم می‌شود.' },
-  { slug: 'suspicious-behavior', page: false, status: 'project', icon: 'eye', name: 'تشخیص رفتارهای مشخص و مشکوک', en: 'Suspicious Behavior Detection',
+  { slug: 'suspicious-behavior', page: true, status: 'project', icon: 'eye', name: 'تشخیص رفتارهای مشخص و مشکوک', en: 'Suspicious Behavior Detection',
     short: 'تشخیص سناریوهای از پیش تعریف‌شده مانند درگیری یا برداشتن کالا، بر پایه تحلیل حالت بدن؛ هر سناریو جداگانه تعریف و آزموده می‌شود.' },
-  { slug: 'vehicle-analytics', page: false, status: 'project', icon: 'car', name: 'تحلیل ترافیک و رخدادهای خودرویی', en: 'Traffic & Vehicle Analytics',
+  { slug: 'vehicle-analytics', page: true, status: 'project', icon: 'car', name: 'تحلیل ترافیک و رخدادهای خودرویی', en: 'Traffic & Vehicle Analytics',
     short: 'شناسایی خودروها برای تشخیص سریع تصادف، تحلیل ترافیک و مدیریت پارکینگ.' },
-  { slug: 'defect-detection', page: false, status: 'project', icon: 'factory', name: 'تشخیص عیوب ظاهری محصول', en: 'Visual Defect Detection',
+  { slug: 'defect-detection', page: true, status: 'project', icon: 'factory', name: 'تشخیص عیوب ظاهری محصول', en: 'Visual Defect Detection',
     short: 'شناسایی ایرادات ظاهری محصولات در خط تولید؛ کاملاً وابسته به نوع محصول و نمونه‌های معیوب موجود.' },
-  { slug: 'fire-smoke-detection', page: false, status: 'feasibility', icon: 'flame', name: 'تشخیص آتش و دود', en: 'Fire & Smoke Detection',
+  { slug: 'fire-smoke-detection', page: true, status: 'feasibility', icon: 'flame', name: 'تشخیص آتش و دود', en: 'Fire & Smoke Detection',
     short: 'تشخیص تصویری شعله و دود. جایگزین سامانه‌های اعلام حریق استاندارد نیست و تنها مکمل آن‌هاست.' },
-  { slug: 'people-counting', page: false, status: 'feasibility', icon: 'users', name: 'شمارش افراد و تحلیل صف', en: 'People Counting & Queue Analytics',
+  { slug: 'people-counting', page: true, status: 'feasibility', icon: 'users', name: 'شمارش افراد و تحلیل صف', en: 'People Counting & Queue Analytics',
     short: 'شمارش ورود و خروج افراد یا طول صف بر پایه شناسایی انسان در تصویر.' },
-  { slug: 'vehicle-counting', page: false, status: 'feasibility', icon: 'traffic', name: 'شمارش خودرو', en: 'Vehicle Counting',
+  { slug: 'vehicle-counting', page: true, status: 'feasibility', icon: 'traffic', name: 'شمارش خودرو', en: 'Vehicle Counting',
     short: 'شمارش خودروها در عبور از یک خط یا ورود به یک محدوده، بر پایه شناسایی خودرو.' },
-  { slug: 'anomaly-detection', page: false, status: 'feasibility', icon: 'alert', name: 'تشخیص ناهنجاری عمومی', en: 'Anomaly Detection',
+  { slug: 'anomaly-detection', page: true, status: 'feasibility', icon: 'alert', name: 'تشخیص ناهنجاری عمومی', en: 'Anomaly Detection',
     short: 'تشخیص رویدادهای غیرعادیِ از پیش تعریف‌نشده؛ حوزه‌ای که نرخ هشدار کاذب در آن بالاتر است و ارزیابی دقیق می‌خواهد.' },
 ];
 
@@ -86,28 +91,36 @@ export const industries = [
     short: 'شناسایی خودروها برای تشخیص سریع تصادف، مدیریت ترافیک و پارکینگ و کنترل تردد خودرو.' },
   { slug: 'healthcare', page: true, icon: 'health', image: 'healthcare', imageAlt: 'تصویر نمایشی اتاق بیمار با هشدار تشخیص سقوط', name: 'بیمارستان‌ها و مراکز نگهداری', en: 'Healthcare & Elderly Care',
     short: 'مراقبت پیوسته‌تر از بیماران و سالمندان؛ مثلاً تشخیص سقوط و اعلام فوری به کادر درمان.' },
-  { slug: 'warehouses', page: false, icon: 'warehouse', name: 'انبارها و لجستیک', en: 'Warehouses & Logistics',
+  { slug: 'warehouses', page: true, icon: 'warehouse', name: 'انبارها و لجستیک', en: 'Warehouses & Logistics',
     short: 'کنترل تردد افراد و خودروها، تشخیص ورود به محدوده‌های ممنوعه و پایش ایمنی کارکنان در انبار.' },
-  { slug: 'oil-gas', page: false, icon: 'drop', name: 'نفت، گاز و پتروشیمی', en: 'Oil, Gas & Petrochemical',
+  { slug: 'oil-gas', page: true, icon: 'drop', name: 'نفت، گاز و پتروشیمی', en: 'Oil, Gas & Petrochemical',
     short: 'پایش محدوده‌های حساس، ایمنی کارکنان و تجهیزات ایمنی فردی؛ با ملاحظات ویژه محیط‌های صنعتی.' },
-  { slug: 'critical-infrastructure', page: false, icon: 'infra', name: 'زیرساخت‌های حیاتی', en: 'Critical Infrastructure',
+  { slug: 'critical-infrastructure', page: true, icon: 'infra', name: 'انرژی و زیرساخت‌های حیاتی', en: 'Energy, Utilities & Critical Infrastructure',
     short: 'پایش محیطی و کنترل دسترسی به تأسیسات حساس، با پردازش تصاویر در محل و بدون ارسال ویدیو به سرویس ابری.' },
 ];
 
-// Packages — copied verbatim (values) from the original site. VERIFY prices are still current.
-export const plans = [
-  { id: 'basic', name: 'بسته پایه', cams: 'حداکثر ۴ دوربین', price: '۷۳ تا ۱۱۸', unit: 'میلیون تومان', license: 'لایسنس دائمی',
-    min: 730000000, max: 1180000000,
-    features: ['نصب، راه‌اندازی و آموزش سامانه', 'گزارش‌گیری روزانه', 'امکان سفارشی‌سازی', 'پشتیبانی رایگان در ۶ ماه اول'],
-    support: 'پشتیبانی (اختیاری): ۱ تا ۴ میلیون تومان در سال' },
-  { id: 'pro', name: 'بسته حرفه‌ای', cams: 'حداقل ۵ و حداکثر ۸ دوربین', price: '۱۵۸ تا ۲۱۸', unit: 'میلیون تومان', license: 'لایسنس دائمی', featured: true,
-    min: 1580000000, max: 2180000000,
-    features: ['نصب، راه‌اندازی و آموزش سامانه', 'گزارش‌گیری روزانه', 'هشدار لحظه‌ای', 'امکان سفارشی‌سازی', 'پشتیبانی رایگان در ۶ ماه اول'],
-    support: 'پشتیبانی ۲۴ ساعته در ۷ روز هفته (اختیاری): ۱۰ تا ۱۶ میلیون تومان در سال' },
-  { id: 'enterprise', name: 'بسته سازمانی', cams: 'حداقل ۹ دوربین', price: 'از ۳۴۵', unit: 'میلیون تومان', license: 'لایسنس دائمی',
-    min: 3450000000, max: null,
-    features: ['نصب، راه‌اندازی و آموزش سامانه', 'گزارش‌گیری روزانه', 'هشدار لحظه‌ای', 'امکان سفارشی‌سازی', 'پشتیبانی رایگان در ۶ ماه اول'],
-    support: 'پشتیبانی ویژه (اختیاری): از ۲۷ میلیون تومان در سال' },
+// Old toman packages (basic / pro / enterprise) were removed in Dec 2026 and replaced by the
+// USD estimator. All price numbers now live in ./pricing.mjs. Old values: _docs/PRICING-VERIFICATION.md
+
+// Use cases: how several capabilities work together to solve one operational problem.
+// Page content: ./use-cases.mjs
+export const useCases = [
+  { slug: 'perimeter-security', icon: 'shield', name: 'حفاظت هوشمند محیطی و محدوده‌های ممنوعه', en: 'Smart Perimeter & Restricted-Zone Security',
+    short: 'تشخیص ورود افراد و خودروها به محوطه، کنار حصار و نواحی ممنوعه در ساعات تعریف‌شده، با هشدار لحظه‌ای به‌جای نظارت چشمی دائمی.' },
+  { slug: 'access-control', icon: 'lock', name: 'کنترل تردد و جلوگیری از ورود غیرمجاز', en: 'Access Control & Unauthorized Entry Prevention',
+    short: 'شناسایی افراد با چهره و خودروها با پلاک در ورودی‌ها، ثبت حضور و غیاب و اعلام تردد افراد یا خودروهای ناشناس.' },
+  { slug: 'workplace-safety', icon: 'hardhat', name: 'ایمنی کارکنان و انطباق با تجهیزات ایمنی', en: 'Workplace Safety & PPE Compliance',
+    short: 'پایش استفاده از کلاه ایمنی، ورود به محدوده خطر و زمین‌خوردن افراد در کارگاه و کارخانه، با گزارش برای واحد HSE.' },
+  { slug: 'parking-vehicle-management', icon: 'car', name: 'مدیریت پارکینگ و ورود و خروج خودرو', en: 'Parking & Vehicle Access Management',
+    short: 'پلاک‌خوانی در ورودی و خروجی، ثبت زمان ورود و خروج، فهرست خودروهای مجاز و تحلیل رخدادهای خودرویی در محوطه.' },
+  { slug: 'warehouse-operations', icon: 'warehouse', name: 'امنیت و پایش عملیات انبار', en: 'Warehouse Security & Operations Monitoring',
+    short: 'کنترل ورود افراد و خودروها به انبار و سکوی بارگیری، پایش نواحی ممنوعه پس از ساعت کاری و گزارش رخدادها از آرشیو.' },
+  { slug: 'traffic-monitoring', icon: 'traffic', name: 'پایش جریان ترافیک و رخدادهای جاده‌ای', en: 'Traffic Flow & Road Incident Monitoring',
+    short: 'شناسایی خودروها برای تشخیص سریع تصادف و توقف غیرعادی و تحلیل جریان ترافیک در تقاطع‌ها و معابر.' },
+  { slug: 'fall-detection-care', icon: 'health', name: 'تشخیص سقوط و مراقبت از بیماران و سالمندان', en: 'Fall Detection for Patient & Elderly Care',
+    short: 'تحلیل حالت بدن برای اعلام فوری زمین‌خوردن بیمار یا سالمند به کادر مراقبت، بدون نیاز به ابزار پوشیدنی.' },
+  { slug: 'multi-site-monitoring', icon: 'server', name: 'پایش متمرکز چند سایت و سایت‌های دور', en: 'Centralized Multi-Site & Remote-Site Monitoring',
+    short: 'پردازش تصاویر هر سایت با Edge و جمع‌آوری رخدادها و گزارش‌ها در یک مرکز کنترل؛ مناسب شعب، تأسیسات و سایت‌های بدون نیرو.' },
 ];
 
 // Platform features stated on the original site

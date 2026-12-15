@@ -3,16 +3,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, nav, capabilities, industries } from './content/site.mjs';
+import { site, nav, capabilities, industries, useCases } from './content/site.mjs';
+import { pricing } from './content/pricing.mjs';
 import { esc, iconSprite, icon, abs, capHref } from './lib.mjs';
 import home from './content/home.mjs';
 import capabilityPages from './content/capabilities.mjs';
 import industryPages from './content/industries.mjs';
 import companyPages from './content/company.mjs';
 import blogPages, { articles } from './content/blog.mjs';
+import useCasePages from './content/use-cases.mjs';
+import pricingPages from './content/pricing-pages.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const pages = [home, ...capabilityPages, ...industryPages, ...companyPages, ...blogPages];
+const pages = [home, ...capabilityPages, ...useCasePages, ...industryPages, ...pricingPages, ...companyPages, ...blogPages];
 
 // ---------- JSON-LD ----------
 const ORG_ID = `${site.url}/#organization`;
@@ -30,7 +33,7 @@ const organization = {
   address: { '@type': 'PostalAddress', streetAddress: site.streetAddress, addressLocality: site.addressLocality, addressCountry: 'IR' },
   contactPoint: [{ '@type': 'ContactPoint', telephone: site.phoneIntl, contactType: 'sales', areaServed: 'IR', availableLanguage: ['fa'] }],
   areaServed: { '@type': 'Country', name: 'Iran' },
-  knowsAbout: ['AI video analytics', 'CCTV analytics', 'Computer vision', 'Intelligent video surveillance', 'Edge AI', 'Face recognition', 'License plate recognition', 'Pose estimation', 'Fall detection', 'Image segmentation', 'تحلیل ویدیو با هوش مصنوعی', 'بینایی ماشین', 'دوربین مداربسته هوشمند'],
+  knowsAbout: ['AI video analytics', 'CCTV analytics', 'Computer vision', 'Intelligent video surveillance', 'Edge AI', 'Face recognition', 'License plate recognition', 'Pose estimation', 'Fall detection', 'Image segmentation', 'Intrusion detection', 'Perimeter security', 'Video analytics architecture', 'Edge and centralized video processing', 'تحلیل ویدیو با هوش مصنوعی', 'بینایی ماشین', 'دوربین مداربسته هوشمند'],
   ...(site.sameAs.length ? { sameAs: site.sameAs } : {}),
 };
 const website = { '@type': 'WebSite', '@id': SITE_ID, url: `${site.url}/`, name: site.name, alternateName: site.faName, inLanguage: 'fa-IR', publisher: { '@id': ORG_ID } };
@@ -85,7 +88,11 @@ const footer = () => `
       </div>
       <div>
         <h2>قابلیت‌ها</h2>
-        <ul>${capabilities.filter((c) => c.page).map((c) => `<li><a href="${capHref(c)}">${c.name}</a></li>`).join('')}</ul>
+        <ul>${capabilities.filter((c) => c.status === 'core').map((c) => `<li><a href="${capHref(c)}">${c.name}</a></li>`).join('')}<li><a href="/capabilities/">همه قابلیت‌ها</a></li></ul>
+      </div>
+      <div>
+        <h2>راهکارها</h2>
+        <ul>${useCases.map((u) => `<li><a href="/use-cases/${u.slug}/">${u.name}</a></li>`).join('')}</ul>
       </div>
       <div>
         <h2>صنایع</h2>
@@ -96,7 +103,8 @@ const footer = () => `
         <ul>
           <li><a href="/about/">درباره ما</a></li>
           <li><a href="/technology/">فناوری و معماری</a></li>
-          <li><a href="/pricing/">بسته‌ها و قیمت</a></li>
+          <li><a href="/pricing/">قیمت</a></li>
+          <li><a href="/pricing-calculator/">محاسبه‌گر برآورد هزینه</a></li>
           <li><a href="/demo/">درخواست دمو و مشاوره</a></li>
           <li><a href="/blog/">دانشنامه</a></li>
           <li><a href="/faq/">پرسش‌های متداول</a></li>
@@ -168,6 +176,7 @@ ${p.body}
 </main>
 ${footer()}
 <script src="/assets/js/site.js?v=${JS_VER}" defer></script>
+${(p.scripts || []).map((n) => `<script type="module" src="/assets/js/${n}.js?v=${hash(`assets/js/${n}.js`)}"></script>`).join('\n')}
 </body>
 </html>
 `;
@@ -178,6 +187,7 @@ import crypto from 'node:crypto';
 const hash = (f) => crypto.createHash('md5').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 8);
 const CSS_VER = hash('assets/css/site.css');
 const JS_VER = hash('assets/js/site.js');
+const ENGINE_VER = hash('assets/js/estimate.js');
 
 // ---------- Write pages ----------
 const outFile = (p) => p.path === '/404.html' ? '404.html' : path.join(p.path.replace(/^\//, ''), 'index.html');
@@ -187,7 +197,7 @@ for (const p of pages) {
   seen.add(p.path);
   const f = path.join(root, outFile(p));
   fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, render(p));
+  fs.writeFileSync(f, render(p).replace(/%ENGINE_VER%/g, ENGINE_VER));
 }
 
 // ---------- sitemap.xml ----------
@@ -235,16 +245,18 @@ const llms = `# CCAI — هوش مصنوعی مداربسته (Close Circuit Art
 > CCAI (هوش مصنوعی مداربسته) سامانه‌ای برای تحلیل هوشمند تصاویر دوربین‌های مداربسته با هوش مصنوعی و بینایی ماشین است. CCAI به دوربین‌ها و دستگاه‌های ضبط موجود متصل می‌شود، تصاویر را در محل مشتری پردازش می‌کند و رخدادهای مهم را به‌صورت لحظه‌ای و از ویدیوهای ضبط‌شده تشخیص می‌دهد.
 
 Key facts (as published on cc-ai.ir):
-- Current capabilities: object detection and classification, face detection and recognition (including facial expression), license plate recognition (ANPR/LPR), pose estimation (fall detection, fights, specific gestures), image segmentation, restricted-zone/intrusion detection, real-time alerts, historical video analysis, reporting.
-- Project-based applications (require per-site data and tuning): PPE/helmet detection, defined suspicious-behaviour scenarios, traffic and vehicle analytics, visual defect detection.
-- Not part of the announced feature set (feasibility review only): fire and smoke detection, people/vehicle counting, general anomaly detection.
-- Industries: access control and office buildings, retail, construction, manufacturing, transportation/parking/smart city, healthcare and elderly care.
-- Deployment: on-premises processing; integrates with cameras and storage devices from various vendors; scalable; customisable events and reports.
-- Packages (perpetual licence, prices in Iranian toman, final price depends on camera count): Basic (up to 4 cameras) 73–118 million; Professional (5–8 cameras, includes real-time alerts) 158–218 million; Enterprise (9+ cameras) from 345 million. First 6 months of support free.
+- Current capabilities: object detection and classification, face detection and recognition (including facial expression), license plate recognition (ANPR/LPR), pose estimation (fall detection, fights, specific gestures), image segmentation, restricted-zone/intrusion detection, real-time alerts, historical (recorded) video analysis, reporting.
+- Project-based applications (require per-site data and tuning): PPE/helmet detection, defined suspicious-behaviour scenarios, traffic and vehicle analytics, visual defect detection, custom events.
+- Not part of the announced feature set (feasibility review only): fire and smoke detection, people/queue counting, vehicle counting, general anomaly detection, line crossing, loitering, abandoned-object detection.
+- Use cases: perimeter and restricted-zone security; access control; workplace safety and PPE; parking and vehicle access; warehouse security; traffic monitoring; fall detection in care settings; centralized multi-site monitoring.
+- Industries: office buildings and access control, retail, construction, manufacturing, transportation/parking, healthcare, warehousing and logistics, oil/gas/petrochemical, energy and critical infrastructure.
+- Deployment architectures: Edge (processing on site next to the cameras), Core (central processing server) or Hybrid. Connects to existing cameras and NVR/DVR recorders (RTSP/ONVIF). Video is analysed on the customer's premises.
+- Pricing (USD): processing hardware — ${pricing.hardware.map((h) => `${h.name} ${h.kind === 'core' ? 'central server, up to ' : h.minChannels === 1 ? 'up to ' : `${h.minChannels}–`}${h.maxChannels} camera channels: $${h.price.toLocaleString('en-US')}`).join('; ')}. Software is a perpetual licence priced per camera channel by the number and computational complexity of the selected events and the architecture, with graduated volume discounts; estimates are given as a range. First ${pricing.support.includedMonths} months of support included; afterwards annual support is estimated at ${Math.round(pricing.support.annualRate * 100)}% of the initial project value. Online estimator: ${site.url}/pricing-calculator/ (indicative estimates, not quotations).
 - Team active since 1397 SH (2018/2019); based at the Nextra (نکسترا) innovation center, University of Tehran Technical Campus (old Mechanical Engineering faculty), North Kargar St., Tehran, Iran. Phone/Telegram: +98 933 526 2523.
 
 ${group('Main pages', indexable.filter((p) => ['home', 'page'].includes(p.type)))}
 ${group('Capabilities (قابلیت‌ها)', byType('capability'))}
+${group('Use cases (راهکارها)', byType('usecase'))}
 ${group('Industries (کاربرد در صنایع)', byType('industry'))}
 ${group('Knowledge base (دانشنامه)', byType('article'))}
 ## Optional

@@ -1,4 +1,5 @@
 import { site } from './site.mjs';
+import technical from './blog-technical.mjs';
 import { icon, cta, capLink, indLink, abs, scene } from '../lib.mjs';
 
 const AUTHOR = 'تیم فنی CCAI';
@@ -299,7 +300,7 @@ export const articles = [
   <li><span class="en">IEC 62676-4: Video surveillance systems for use in security applications — Part 4: Application guidelines.</span></li>
 </ul>`,
 },
-].map((a) => ({ ...a, path: `/blog/${a.slug}/` }));
+...technical].map((a) => ({ ...a, path: `/blog/${a.slug}/` }));
 
 // ---------------------------------------------------------------- Rendering
 const words = (html) => html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
@@ -350,7 +351,7 @@ ${cta()}`;
 const hub = {
   path: '/blog/', type: 'page', webPageType: 'CollectionPage',
   title: 'دانشنامه تحلیل ویدیو با هوش مصنوعی و دوربین مداربسته هوشمند | CCAI',
-  description: 'مقالات تخصصی CCAI درباره هوش مصنوعی در دوربین مداربسته، تحلیل ویدیویی هوشمند، بینایی ماشین، پردازش در محل (Edge AI) و چالش‌های اجرای عملی.',
+  description: 'مقالات تخصصی CCAI درباره هوش مصنوعی در دوربین مداربسته، تحلیل ویدیویی هوشمند، بینایی ماشین، الزامات دوربین، معماری Edge و Core، هزینه پروژه و چالش‌های اجرای عملی.',
   breadcrumbs: [['دانشنامه', '/blog/']],
   body: `
 <section class="page-hero">

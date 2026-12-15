@@ -8,6 +8,24 @@
   <url><loc>https://cc-ai.ir/capabilities/pose-estimation/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://cc-ai.ir/capabilities/image-segmentation/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://cc-ai.ir/capabilities/intrusion-detection/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/capabilities/historical-analysis/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/capabilities/ppe-detection/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/capabilities/suspicious-behavior/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/capabilities/vehicle-analytics/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/capabilities/defect-detection/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/capabilities/fire-smoke-detection/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/capabilities/people-counting/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/capabilities/vehicle-counting/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/capabilities/anomaly-detection/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/use-cases/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/use-cases/perimeter-security/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/use-cases/access-control/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/use-cases/workplace-safety/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/use-cases/parking-vehicle-management/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/use-cases/warehouse-operations/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/use-cases/traffic-monitoring/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/use-cases/fall-detection-care/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/use-cases/multi-site-monitoring/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://cc-ai.ir/industries/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://cc-ai.ir/industries/corporate-buildings/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://cc-ai.ir/industries/retail/</loc><lastmod>2026-12-15</lastmod></url>
@@ -15,8 +33,12 @@
   <url><loc>https://cc-ai.ir/industries/manufacturing/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://cc-ai.ir/industries/transportation/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://cc-ai.ir/industries/healthcare/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://cc-ai.ir/technology/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/industries/warehouses/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/industries/oil-gas/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/industries/critical-infrastructure/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://cc-ai.ir/pricing/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/pricing-calculator/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/technology/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://cc-ai.ir/about/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://cc-ai.ir/contact/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://cc-ai.ir/demo/</loc><lastmod>2026-12-15</lastmod></url>
@@ -27,4 +49,7 @@
   <url><loc>https://cc-ai.ir/blog/edge-vs-cloud-video-analytics/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://cc-ai.ir/blog/traditional-cctv-vs-ai-video-analytics/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://cc-ai.ir/blog/ai-video-analytics-limitations/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/blog/camera-requirements-for-ai-video-analytics/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/blog/edge-core-hybrid-video-analytics-architecture/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://cc-ai.ir/blog/ai-video-analytics-cost-factors/</loc><lastmod>2026-12-15</lastmod></url>
 </urlset>

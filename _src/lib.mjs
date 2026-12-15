@@ -70,11 +70,11 @@ export const STATUS = {
 export const badge = (status, long = false) => `<span class="badge ${STATUS[status].cls}">${long ? STATUS[status].label : (STATUS[status].short || STATUS[status].label)}</span>`;
 
 export const statusLegend = () => `<div class="legend" role="note"><strong>راهنمای وضعیت:</strong>
-  <span>${badge('core')} در وب‌سایت و بسته‌های فعلی CCAI معرفی شده است</span>
+  <span>${badge('core')} در وب‌سایت CCAI به‌عنوان قابلیت فعلی معرفی شده است</span>
   <span>${badge('project')} برای هر محیط نیازمند جمع‌آوری داده و تنظیم مدل است</span>
   <span>${badge('feasibility')} جزو قابلیت‌های اعلام‌شده نیست؛ بر اساس نیاز پروژه بررسی می‌شود</span></div>`;
 
-export const cta = ({ title = 'آماده‌اید دوربین‌های مداربسته خود را هوشمند کنید؟', text = 'شرایط محل، تعداد دوربین‌ها و رخدادهایی را که برایتان مهم است بگویید تا کارشناسان CCAI راهکار مناسب را بررسی و پیشنهاد کنند.', primary = ['درخواست دمو و مشاوره', '/demo/'], secondary = ['مشاهده بسته‌ها و قیمت‌ها', '/pricing/'] } = {}) => `
+export const cta = ({ title = 'آماده‌اید دوربین‌های مداربسته خود را هوشمند کنید؟', text = 'شرایط محل، تعداد دوربین‌ها و رخدادهایی را که برایتان مهم است بگویید تا کارشناسان CCAI راهکار مناسب را بررسی و پیشنهاد کنند.', primary = ['درخواست دمو و مشاوره', '/demo/'], secondary = ['برآورد هزینه پروژه', '/pricing-calculator/'] } = {}) => `
 <section class="section tight" aria-label="درخواست دمو">
   <div class="container">
     <div class="cta-band reveal">

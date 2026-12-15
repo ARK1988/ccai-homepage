@@ -19,6 +19,16 @@ const titles = new Map(), descs = new Map();
 const external = new Set();
 const idsCache = new Map();
 
+// Content policy (Dec 2026): hardware is described generically — no manufacturer, chip, GPU, CPU
+// or model names in anything published. Old toman/rial prices must not reappear.
+const BANNED_HW = /\b(nvidia|jetson|orin|xavier|geforce|quadro|tesla\s?t4|rtx|ada\s+lovelace|l4\s+gpu|cuda|tensorrt|deepstream|intel|xeon|core\s?i[3579]|amd|ryzen|epyc|radeon|hailo|coral|edge\s?tpu|movidius|myriad|qualcomm|snapdragon|rockchip|ambarella|ascend|supermicro|dell|lenovo|hikvision|dahua|advantech)\b/i;
+const BANNED_PRICE = /(تومان|ریال|\bIRR\b|\btoman\b|\brial\b)/i;
+const visibleText = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+const policy = (f, text, label) => {
+  const hw = text.match(BANNED_HW); if (hw) err(f, `hardware brand/model name in ${label}: "${hw[0]}"`);
+  const pr = text.match(BANNED_PRICE); if (pr) err(f, `obsolete toman/rial price reference in ${label}: "${pr[0]}"`);
+};
+
 const resolve = (href) => {
   let p = decodeURIComponent(href.split('#')[0].split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
@@ -50,6 +60,15 @@ for (const f of files) {
   if (!is404) {
     const rel = '/' + path.relative(root, f).replace(/\\/g, '/').replace(/index\.html$/, '');
     if (canonical !== 'https://cc-ai.ir' + rel) err(f, `canonical mismatch: ${canonical} vs ${rel}`);
+  }
+  policy(f, html, 'page source');
+  if (html.includes('%ENGINE_VER%')) err(f, 'unreplaced %ENGINE_VER% placeholder');
+  // FAQPage only where the same questions are visible on the page
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    let g; try { g = JSON.parse(m[1])['@graph'] || []; } catch { continue; }
+    const faqs = g.flatMap((n) => [].concat(n['@type']).includes('FAQPage') ? [n.mainEntity] : n.mainEntity && n['@type'] === 'FAQPage' ? [n.mainEntity] : []);
+    const vis = visibleText(html).replace(/\s+/g, ' ');
+    for (const list of faqs) for (const q of list || []) if (!vis.includes(q.name.replace(/\s+/g, ' '))) err(f, `FAQ schema question not visible on page: ${q.name}`);
   }
   const h1s = (html.match(/<h1[\s>]/g) || []).length;
   if (h1s !== 1) err(f, `${h1s} <h1> elements`);
@@ -92,6 +111,12 @@ for (const f of files) {
       if (hash && target.endsWith('.html') && !idsOf(target).has(hash)) err(f, `missing anchor ${raw}`);
     }
   }
+}
+
+// Policy checks on every other published text file
+for (const t of ['llms.txt', 'llms-full.txt', 'feed.xml', 'sitemap.xml', 'robots.txt', 'site.webmanifest', 'assets/js/estimate.js', 'assets/js/calculator.js', 'assets/js/site.js', 'assets/css/site.css', 'README.md']) {
+  const fp = path.join(root, t);
+  if (fs.existsSync(fp)) policy(fp, fs.readFileSync(fp, 'utf8'), t);
 }
 
 // Sitemap

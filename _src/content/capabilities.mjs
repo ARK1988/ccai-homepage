@@ -1,5 +1,6 @@
-import { site, capabilities, industries } from './site.mjs';
-import { icon, badge, statusLegend, cta, faqList, video, scene, capBySlug, capHref, capLink, indLink, relatedList, abs, STATUS } from '../lib.mjs';
+import { site, capabilities, industries, useCases } from './site.mjs';
+import { icon, badge, statusLegend, cta, faqList, faqSchema, video, scene, capBySlug, capHref, capLink, indLink, relatedList, abs, STATUS, esc } from '../lib.mjs';
+import { details, media as newMedia, complexityNote } from './capability-details.mjs';
 
 const serviceSchema = (c, description) => ({
   '@type': 'Service',
@@ -13,8 +14,52 @@ const serviceSchema = (c, description) => ({
   url: abs(`/capabilities/${c.slug}/`),
 });
 
+const COMPLEXITY_FA = { basic: 'پایه', intermediate: 'متوسط', advanced: 'پیشرفته' };
+const ucBySlug = (s) => { const u = useCases.find((x) => x.slug === s); if (!u) throw new Error('use case ' + s); return u; };
+
+// "At a glance" panel used as hero media when a capability has no photo/video.
+const glance = (c, d) => `<div class="vf-bar"><span>CCAI · ${c.en.toUpperCase()}</span><span>AT A GLANCE</span></div>
+<div class="glance">
+  <div class="icon-box">${icon(c.icon)}</div>
+  <dl>
+    <div><dt>وضعیت</dt><dd>${badge(c.status)}</dd></div>
+    <div><dt>پیچیدگی پردازشی</dt><dd>${COMPLEXITY_FA[d.complexity]}</dd></div>
+    <div><dt>معماری مناسب</dt><dd>Edge، Core یا ترکیبی</dd></div>
+    <div><dt>منبع تصویر</dt><dd>دوربین یا ضبط‌کننده موجود (<span class="en">RTSP/ONVIF</span>)</dd></div>
+  </dl>
+</div>`;
+
+// Sections shared by every capability page (problem first; the rest after the main content).
+const problemSection = (d) => `<h2 id="problem">چه مسئله‌ای را حل می‌کند؟</h2><p>${d.problem}</p>`;
+const detailSections = (c, d) => `
+<h2 id="scenarios">سناریوهای واقعی</h2>
+<ul>${d.scenarios.map((s) => `<li>${s}</li>`).join('')}</ul>
+
+<h2 id="alerts">نمونه رخدادها و هشدارها</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th scope="col">رخداد</th><th scope="col">آنچه اپراتور دریافت می‌کند</th></tr></thead>
+  <tbody>${d.alerts.map(([e, o]) => `<tr><td>${e}</td><td>${o}</td></tr>`).join('')}</tbody>
+</table></div>
+<p class="small-note">هشدارها از طریق پیامک یا پیام‌رسان‌های رایج ارسال و همه رخدادها در گزارش‌ها ثبت می‌شوند. نمونه‌های بالا توضیحی‌اند؛ رخدادهای هر پروژه در ارزیابی فنی تعریف می‌شوند.</p>
+
+<h2 id="camera">الزامات دوربین و نصب</h2>
+<ul class="checklist">${d.camera.map((s) => `<li>${s}</li>`).join('')}</ul>
+<p>راهنمای کامل‌تر را در مقاله <a href="/blog/camera-requirements-for-ai-video-analytics/">الزامات دوربین برای تحلیل ویدیو با هوش مصنوعی</a> بخوانید.</p>
+
+<h2 id="deployment">ملاحظات استقرار: Edge، Core یا ترکیبی</h2>
+<p>${d.deploy}</p>
+<p><strong>پیچیدگی پردازشی: ${COMPLEXITY_FA[d.complexity]}.</strong> ${complexityNote[d.complexity]} این پیچیدگی در <a href="/pricing-calculator/">برآورد هزینه پروژه</a> هم لحاظ می‌شود. تفاوت معماری‌ها را در <a href="/technology/#architectures">فناوری و معماری CCAI</a> ببینید.</p>
+
+<h2 id="limitations">محدودیت‌ها و هشدار کاذب</h2>
+<ul>${d.limits.map((s) => `<li>${s}</li>`).join('')}</ul>
+<p>هیچ سامانه بینایی ماشینی بدون خطا نیست. به همین دلیل CCAI عدد دقت کلی اعلام نمی‌کند و عملکرد هر قابلیت را روی تصاویر واقعی محیط شما می‌سنجد. بیشتر بخوانید: <a href="/blog/ai-video-analytics-limitations/">چالش‌ها و محدودیت‌های تحلیل ویدیو با هوش مصنوعی</a>.</p>
+
+<h2 id="use-cases">راهکارهایی که از این قابلیت استفاده می‌کنند</h2>
+<ul>${d.useCases.map((s) => { const u = ucBySlug(s); return `<li><a href="/use-cases/${s}/">${u.name}</a>: ${u.short}</li>`; }).join('')}</ul>`;
+
 function capPage({ slug, title, description, lead, media, content, faq, relatedInd, relatedCap }) {
   const c = capBySlug(slug);
+  const d = details[slug];
   const path = `/capabilities/${slug}/`;
   const body = `
 <section class="page-hero with-media">
@@ -26,38 +71,59 @@ function capPage({ slug, title, description, lead, media, content, faq, relatedI
       <p class="lead">${lead}</p>
       <p>${badge(c.status, true)}</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="/demo/">درخواست دمو این قابلیت ${icon('arrow')}</a>
-        <a class="btn btn-ghost" href="/capabilities/">همه قابلیت‌ها</a>
+        <a class="btn btn-primary" href="/demo/">${c.status === 'core' ? 'درخواست دمو این قابلیت' : 'درخواست امکان‌سنجی'} ${icon('arrow')}</a>
+        <a class="btn btn-ghost" href="/pricing-calculator/">برآورد هزینه</a>
       </div>
     </div>
-    <div class="viewfinder">${media}</div>
+    <div class="viewfinder">${media || glance(c, d)}</div>
   </div>
 </section>
 <section class="section">
   <div class="container layout-aside">
     <article class="prose">
-      ${content}
+      ${content.replace(/(<\/div>)/, `$1\n${problemSection(d)}`)}
+      ${detailSections(c, d)}
       <h2 id="faq">پرسش‌های متداول</h2>
       ${faqList(faq)}
-      <p class="meta-line" style="color:var(--muted)">آخرین به‌روزرسانی: ۲۴ آذر ۱۴۰۵ · نوشته تیم فنی CCAI</p>
+      <p class="meta-line" style="color:var(--muted)">آخرین به‌روزرسانی: ۲۴ آذر ۱۴۰۵، نوشته تیم فنی CCAI</p>
     </article>
     <aside class="aside">
+      ${relatedList('راهکارهای مرتبط', d.useCases.map((s) => [ucBySlug(s).name, `/use-cases/${s}/`]))}
       ${relatedList('کاربرد در صنایع', relatedInd.map((s) => { const i = industries.find((x) => x.slug === s); return [i.name, i.page ? `/industries/${s}/` : `/industries/#${s}`]; }))}
       ${relatedList('قابلیت‌های مرتبط', relatedCap.map((s) => { const x = capBySlug(s); return [x.name, capHref(x)]; }))}
-      <div class="card"><h2>دمو روی تصاویر محیط شما</h2><p>نوع محل، تعداد دوربین‌ها و رخدادهای موردنظر را بگویید تا امکان‌سنجی شود.</p><a class="btn btn-dark" href="/demo/">درخواست دمو</a></div>
+      <div class="card"><h2>هزینه پروژه‌تان چقدر است؟</h2><p>تعداد دوربین، معماری و رخدادها را انتخاب کنید و برآورد اولیه دلاری بگیرید.</p><a class="btn btn-dark" href="/pricing-calculator/">محاسبه برآورد</a></div>
     </aside>
   </div>
 </section>
-${cta()}`;
+${cta({ title: c.status === 'core' ? undefined : 'این قابلیت برای پروژه شما امکان‌پذیر است؟', text: c.status === 'core' ? undefined : 'تصاویر نمونه دوربین‌ها و شرح نیازتان را بفرستید تا امکان‌پذیری، الزامات و برآورد هزینه بررسی شود.', primary: [c.status === 'core' ? 'درخواست دمو و مشاوره' : 'درخواست امکان‌سنجی', '/demo/'], secondary: ['برآورد هزینه پروژه', '/pricing-calculator/'] })}`;
   return {
     path, type: 'capability', title, description, body,
     breadcrumbs: [['قابلیت‌ها', '/capabilities/'], [c.name, path]],
-    schema: [serviceSchema(c, description)],
+    schema: [serviceSchema(c, description), { ...faqSchema(faq, `${abs(path)}#faq`), isPartOf: { '@id': `${abs(path)}#webpage` } }],
   };
 }
 
 const vf = (name, label) => `<div class="vf-bar"><span>CCAI · ${label}</span><span class="vf-live">DEMO</span></div>${video(name, label)}`;
 const vfImg = (slug, alt, label) => `<div class="vf-bar"><span>CCAI · ${label}</span><span>ILLUSTRATIVE</span></div>${scene(slug, alt, { eager: true, sizes: '(max-width: 900px) 100vw, 480px' })}`;
+
+// Pages for capabilities whose whole content lives in capability-details.mjs
+function dataCapPage(slug) {
+  const c = capBySlug(slug), d = details[slug], m = newMedia[slug];
+  const media = !m ? null : m[0] === 'img' ? vfImg(m[1], m[2], m[3]) : vf(m[1], m[2]);
+  const content = `
+<div class="answer-box"><span class="label">${c.name} چیست؟</span><p>${d.definition}</p></div>
+<h2 id="how">چگونه کار می‌کند؟</h2>
+<ol>${d.how.map(([h, t]) => `<li><strong>${h}:</strong> ${t}</li>`).join('')}</ol>
+<h2 id="status">وضعیت این قابلیت در CCAI</h2>
+<p>${badge(c.status, true)} ${c.status === 'project'
+    ? 'این کاربرد بر پایه قابلیت‌های اصلی CCAI ساخته می‌شود، اما برای هر محیط به تعریف دقیق سناریو، جمع‌آوری نمونه و تنظیم مدل نیاز دارد. امکان‌پذیری و دامنه آن در ارزیابی فنی تعیین می‌شود.'
+    : c.status === 'feasibility'
+      ? 'این مورد جزو قابلیت‌های اعلام‌شده فعلی CCAI نیست. به لطف توسعه‌پذیری سامانه، در صورت نیاز پروژه، امکان‌پذیری آن روی تصاویر واقعی محیط شما بررسی می‌شود. این صفحه دانش عمومی فنی را توضیح می‌دهد، نه مشخصات یک محصول آماده.'
+      : 'این قابلیت در وب‌سایت CCAI به‌عنوان قابلیت فعلی معرفی شده است.'}</p>
+<h2 id="industries">صنایع مرتبط</h2>
+<ul>${d.relatedInd.map((s) => `<li>${indLink(s)}</li>`).join('')}</ul>`;
+  return capPage({ slug, title: d.title, description: d.description, lead: d.lead, media, content, faq: d.faq, relatedInd: d.relatedInd, relatedCap: d.relatedCap });
+}
 
 const pages = [
 // ---------------------------------------------------------------- Object detection
@@ -339,7 +405,7 @@ capPage({
   <li>شناسایی محدوده‌ها در تصویر و تشخیص حضور یا ورود افراد و خودروها</li>
   <li>کنترل تردد در کنار تشخیص چهره و پلاک و شناسایی ترددهای غیرمجاز</li>
   <li>شناسایی ورود به محدوده‌های خطر در کارگاه‌ها برای کاهش حوادث</li>
-  <li>اعلام رخداد با هشدار لحظه‌ای (بسته‌های حرفه‌ای و سازمانی) و ثبت در گزارش‌ها</li>
+  <li>اعلام رخداد با هشدار لحظه‌ای و ثبت در گزارش‌ها</li>
 </ul>
 
 <h2>کاربردها</h2>
@@ -363,6 +429,7 @@ capPage({
   relatedInd: ['construction', 'corporate-buildings', 'warehouses', 'critical-infrastructure'],
   relatedCap: ['object-detection', 'face-recognition', 'license-plate-recognition', 'ppe-detection'],
 }),
+...['historical-analysis', 'ppe-detection', 'suspicious-behavior', 'vehicle-analytics', 'defect-detection', 'fire-smoke-detection', 'people-counting', 'vehicle-counting', 'anomaly-detection'].map(dataCapPage),
 ];
 
 // ---------------------------------------------------------------- Hub
@@ -385,7 +452,7 @@ const hubBody = `
 <section class="section">
   <div class="container">
     ${statusLegend()}
-    <div class="section-head"><h2>قابلیت‌های فعلی CCAI</h2><p>این قابلیت‌ها در بسته‌های فعلی CCAI معرفی شده‌اند. قابلیت‌های اصلی شامل شناسایی و طبقه‌بندی موجودیت‌ها، تشخیص حالات بدن و ناحیه‌بندی تصویر است.</p></div>
+    <div class="section-head"><h2>قابلیت‌های فعلی CCAI</h2><p>این قابلیت‌ها در وب‌سایت CCAI به‌عنوان قابلیت فعلی معرفی شده‌اند. قابلیت‌های اصلی شامل شناسایی و طبقه‌بندی موجودیت‌ها، تشخیص حالات بدن و ناحیه‌بندی تصویر است.</p></div>
     <div class="grid grid-3">${group('core').map(hubCard).join('')}</div>
   </div>
 </section>
