@@ -95,7 +95,7 @@ function capPage({ slug, title, description, lead, media, content, faq, relatedI
     </aside>
   </div>
 </section>
-${cta({ title: c.status === 'core' ? undefined : 'این قابلیت برای پروژه شما امکان‌پذیر است؟', text: c.status === 'core' ? undefined : 'تصاویر نمونه دوربین‌ها و شرح نیازتان را بفرستید تا امکان‌پذیری، الزامات و برآورد هزینه بررسی شود.', primary: [c.status === 'core' ? 'درخواست دمو و مشاوره' : 'درخواست امکان‌سنجی', '/demo/'], secondary: ['برآورد هزینه پروژه', '/pricing-calculator/'] })}`;
+${cta({ title: c.status === 'core' ? undefined : 'این قابلیت برای پروژه شما امکان‌پذیر است؟', text: c.status === 'core' ? undefined : 'تصاویر نمونه دوربین‌ها و شرح نیازتان را بفرستید تا امکان‌پذیری، الزامات و برآورد هزینه بررسی شود.', primary: [c.status === 'core' ? 'درخواست دمو' : 'درخواست امکان‌سنجی', '/demo/'], secondary: ['برآورد هزینه پروژه', '/pricing-calculator/'] })}`;
   return {
     path, type: 'capability', title, description, body,
     breadcrumbs: [['قابلیت‌ها', '/capabilities/'], [c.name, path]],

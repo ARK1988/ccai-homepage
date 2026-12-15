@@ -190,7 +190,7 @@ export default [
 <ul>
   <li><strong>سخت‌افزار:</strong> ${edge.map((h) => `<bdi>${h.name}</bdi> ${usd(h.price)}`).join('، ')} و <bdi>Core</bdi> ${usd(core.price)}؛ بر اساس تعداد دوربین و معماری.</li>
   <li><strong>لایسنس دائمی:</strong> هزینه پایه هر کانال به‌علاوه رخدادهای انتخابی بر اساس پیچیدگی، با تخفیف حجمی پلکانی؛ نتیجه به‌صورت بازه.</li>
-  <li><strong>پشتیبانی:</strong> ${fa(P.support.includedMonths)} ماه اول رایگان؛ سپس ${fa(Math.round(P.support.annualRate * 100))}٪ ارزش اولیه پروژه در سال.</li>
+  <li><strong>پشتیبانی:</strong> ${fa(P.support.includedMonths)} ماه اول رایگان؛ سپس ${fa(Math.round(P.support.annualRate * 100))}٪ ارزش اولیه پروژه در سال${P.approval.support === 'owner-approved' ? '' : ` (${P.supportProposedFa.short})`}.</li>
 </ul>
 <p>برآورد پروژه خودتان را در <a href="/pricing-calculator/">محاسبه‌گر برآورد هزینه</a> ببینید و جزئیات را در <a href="/pricing/">صفحه قیمت</a> بخوانید.</p>
 

@@ -17,6 +17,18 @@ const hero = ({ crumbs, eyebrow, h1, lead, ctas = '' }) => `
 const orderBtn = (label = 'تکمیل فرم درخواست', cls = 'btn-primary') => `<a class="btn ${cls}" href="${site.orderForm}" target="_blank" rel="noopener">${label} ${icon('arrow')}</a>`;
 const phoneLink = `<a class="phone" href="tel:${site.phoneIntl}">${site.phoneDisplay}</a>`;
 
+// Request a Demo form (Google Forms). Validated at build time so a malformed or placeholder link is never published.
+const DEMO_FORM_RE = /^https:\/\/docs\.google\.com\/forms\/d\/e\/[A-Za-z0-9_-]{20,}\/viewform$/;
+const demoForm = (() => {
+  const raw = String(site.demoForm || '').trim();
+  if (!raw) return null;
+  const base = raw.split(/[?#]/)[0];
+  if (!DEMO_FORM_RE.test(base)) throw new Error(`site.demoForm must be a public Google Forms link like https://docs.google.com/forms/d/e/<form id>/viewform (got: ${raw})`);
+  return { open: `${base}?hl=fa`, embed: `${base}?embedded=true&hl=fa` };
+})();
+// Primary demo CTA: jump to the embedded form when it is connected; otherwise open the existing order form.
+const demoBtn = (label = 'تکمیل فرم درخواست دمو', cls = 'btn-primary') => demoForm ? `<a class="btn ${cls}" href="#demo-form">${label} ${icon('arrow')}</a>` : orderBtn(label, cls);
+
 // ============================================================ Technology
 const technology = {
   path: '/technology/', type: 'page',
@@ -186,17 +198,57 @@ const contact = {
 };
 
 // ============================================================ Demo
+// The demo form section: embedded Google Form when site.demoForm is set; otherwise the existing order form.
+const demoFormSection = () => `<section class="section" id="demo-form" aria-labelledby="demo-form-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">فرم درخواست دمو</p>
+      <h2 id="demo-form-title">${demoForm ? 'فرم درخواست دمو را تکمیل کنید' : 'ثبت درخواست دمو'}</h2>
+      <p>این اطلاعات به ما کمک می‌کند نیاز شما را بهتر بشناسیم و دمویی متناسب با محیط و رخدادهای موردنظرتان آماده کنیم.</p>
+    </div>
+    <div class="demo-form-intro">
+      ${demoForm ? `<div class="card">
+        <h3>فرم چه اطلاعاتی می‌خواهد؟</h3>
+        <ol class="demo-form-parts">
+          <li><strong>درباره شما:</strong> نام، ایمیل کاری، کشور، شماره موبایل، سازمان، سمت و صنعت</li>
+          <li><strong>چالش شما:</strong> چه چیزی را می‌خواهید پایش یا تحلیل کنید و چه نتیجه‌ای انتظار دارید</li>
+          <li><strong>لینک ویدیوی نمونه</strong> (اختیاری)</li>
+          <li><strong>زمینه فنی</strong> (اختیاری): منبع تصویر، قابلیت‌ها، کاربرد و معماری موردنظر</li>
+          <li><strong>تأیید:</strong> مجوز اشتراک اطلاعات و آگاهی از سیاست حریم خصوصی</li>
+        </ol>
+        <p class="muted">پرسش‌های بخش‌های اختیاری را می‌توانید خالی بگذارید.</p>
+      </div>` : `<div class="card">
+        <h3>چه اطلاعاتی آماده کنید؟</h3>
+        <p>نوع محل و صنعت، کاری که می‌خواهید هوش مصنوعی برایتان انجام دهد، تعداد دوربین‌ها و رخدادهایی که برایتان مهم است. جزئیات بیشتر را در بخش «برای مشاوره دقیق‌تر چه اطلاعاتی لازم است؟» در همین صفحه ببینید.</p>
+      </div>`}
+      <div class="card demo-video-note">
+        <h3>درباره ویدیوی نمونه</h3>
+        <p>در این فرم فایل ویدیو بارگذاری نمی‌شود. اگر ویدیوی نمونه‌ای از محیط خود دارید، می‌توانید <strong>به‌دلخواه</strong> لینک آن را ${demoForm ? 'در بخش «لینک ویدیوی نمونه»' : 'در بخش توضیحات فرم'} بنویسید؛ ثبت درخواست بدون ویدیو هم کاملاً ممکن است.</p>
+        <p>مطمئن شوید لینک برای بررسی‌کنندگان CCAI قابل دسترسی است و فقط ویدیوهایی را به اشتراک بگذارید که مجاز به اشتراک آن‌ها هستید؛ تصاویر محرمانه یا حساس را بدون مجوز ارسال نکنید.</p>
+      </div>
+    </div>
+    ${demoForm ? `<div class="demo-embed">
+      <iframe src="${demoForm.embed.replace(/&/g, '&amp;')}" title="فرم درخواست دمو CCAI (Google Forms)" loading="lazy" referrerpolicy="strict-origin-when-cross-origin">در حال بارگذاری فرم…</iframe>
+    </div>
+    <p class="demo-embed-alt">فرم نمایش داده نمی‌شود؟ <a href="${demoForm.open}" target="_blank" rel="noopener">فرم را در صفحه جدید باز کنید</a> یا با ${phoneLink} (تلفن و تلگرام) تماس بگیرید.</p>` : `<div class="demo-embed demo-embed-link">
+      <p>فرم درخواست در سرویس Google Forms و در صفحه جدید باز می‌شود. اگر ترجیح می‌دهید، با ${phoneLink} (تلفن و تلگرام) تماس بگیرید.</p>
+      <div class="btn-row">${orderBtn('تکمیل فرم درخواست دمو')}</div>
+    </div>`}
+    <p class="demo-form-privacy">فرم در سرویس Google Forms قرار دارد و نحوه استفاده از اطلاعات در <a href="/privacy/">سیاست حریم خصوصی</a> آمده است. ثبت فرم به معنای تعیین خودکار زمان دمو نیست؛ پس از بررسی درخواست، برای هماهنگی با شما تماس می‌گیریم.</p>
+  </div>
+</section>`;
+
 const demo = {
   path: '/demo/', type: 'page',
-  title: 'درخواست دمو و مشاوره فنی هوش مصنوعی مداربسته | CCAI',
-  description: 'درخواست دمو و مشاوره فنی CCAI: نیاز خود را ثبت کنید تا امکان هوشمندسازی دوربین‌های مداربسته موجودتان با هوش مصنوعی بررسی و راهکار و برآورد هزینه پیشنهاد شود.',
-  breadcrumbs: [['درخواست دمو و مشاوره', '/demo/']],
-  body: `${hero({ crumbs: [['درخواست دمو و مشاوره', '/demo/']], eyebrow: '<span class="en">Request a Demo</span>', h1: 'درخواست دمو و مشاوره فنی', lead: 'بگویید دوربین‌هایتان کجا نصب شده‌اند و چه رخدادهایی برایتان مهم است تا امکان هوشمندسازی آن‌ها با CCAI بررسی شود.', ctas: `<div class="btn-row">${orderBtn('تکمیل فرم درخواست')}<a class="btn btn-ghost" href="/pricing-calculator/">ابتدا برآورد هزینه را ببینید</a><a class="btn btn-ghost" href="tel:${site.phoneIntl}">${icon('phone')} تماس تلفنی</a></div>` })}
+  title: 'درخواست دمو CCAI | دمو تحلیل هوشمند ویدیوی دوربین مداربسته',
+  description: 'درخواست دمو CCAI: نیاز خود را در یک فرم کوتاه ثبت کنید تا دمویی از تحلیل هوشمند تصاویر دوربین مداربسته با هوش مصنوعی، متناسب با محیط و رخدادهای موردنظر شما، آماده شود.',
+  breadcrumbs: [['درخواست دمو', '/demo/']],
+  body: `${hero({ crumbs: [['درخواست دمو', '/demo/']], eyebrow: '<span class="en">Request a Demo</span>', h1: 'درخواست دمو', lead: 'بگویید چه چیزی را می‌خواهید پایش یا تحلیل کنید و دوربین‌هایتان کجا نصب شده‌اند تا دمویی از تحلیل هوشمند ویدیو با CCAI، متناسب با نیاز شما، آماده کنیم. مشاوره فنی هم از همین مسیر انجام می‌شود.', ctas: `<div class="btn-row">${demoBtn()}<a class="btn btn-ghost" href="/pricing-calculator/">ابتدا برآورد هزینه را ببینید</a><a class="btn btn-ghost" href="tel:${site.phoneIntl}">${icon('phone')} تماس تلفنی</a></div>` })}
 <section class="section">
   <div class="container">
     <div class="section-head"><h2>مراحل درخواست</h2></div>
     <ol class="steps">
-      <li><h3>ثبت درخواست</h3><p>فرم آنلاین را تکمیل کنید یا با ${phoneLink} تماس بگیرید.</p></li>
+      <li><h3>ثبت درخواست</h3><p>فرم درخواست دمو را تکمیل کنید یا با ${phoneLink} تماس بگیرید.</p></li>
       <li><h3>بررسی نیاز</h3><p>کارشناسان CCAI برای شناخت محل، دوربین‌ها و رخدادهای موردنظر با شما گفتگو می‌کنند.</p></li>
       <li><h3>امکان‌سنجی</h3><p>کیفیت و جانمایی دوربین‌ها و امکان‌پذیری قابلیت‌های موردنیاز بررسی می‌شود.</p></li>
       <li><h3>پیشنهاد راهکار</h3><p>معماری و سخت‌افزار مناسب، دامنه کار و پیش‌فاکتور به شما ارائه می‌شود.</p></li>
@@ -226,10 +278,11 @@ const demo = {
         <li><a href="/blog/camera-requirements-for-ai-video-analytics/">الزامات دوربین برای تحلیل ویدیو با هوش مصنوعی</a></li>
         <li><a href="/pricing-calculator/">محاسبه‌گر برآورد هزینه پروژه</a></li>
       </ul>
-      <div class="btn-row" style="margin-top:20px">${orderBtn('ثبت درخواست دمو')}</div>
+      <div class="btn-row" style="margin-top:20px">${demoBtn('ثبت درخواست دمو')}</div>
     </div>
   </div>
-</section>`,
+</section>
+${demoFormSection()}`,
   schema: [],
 };
 
@@ -258,7 +311,7 @@ const faqGroups = [
   ['هزینه و خرید', [
     ...pricingFaq.filter(([q]) => ['لایسنس نرم‌افزار چگونه محاسبه می‌شود؟', 'چه عواملی هزینه تحلیل ویدیو با هوش مصنوعی را تعیین می‌کند؟', 'آیا پشتیبانی اولیه در قیمت گنجانده شده است؟', 'چه زمانی سرور Core لازم است؟'].includes(q)),
     ['هزینه هوش مصنوعی مداربسته چقدر است؟', 'هزینه هر پروژه از سخت‌افزار پردازشی (واحد Edge از $650 برای تا ۴ دوربین تا سرور Core $7,500 برای تا ۴۸ دوربین) و لایسنس دائمی نرم‌افزار تشکیل می‌شود که به تعداد دوربین‌ها و رخدادهای انتخابی بستگی دارد. برای برآورد پروژه خودتان از <a href="/pricing-calculator/">محاسبه‌گر برآورد هزینه</a> استفاده کنید. <a href="/pricing/">جزئیات قیمت</a>'],
-    ['چگونه دمو یا مشاوره درخواست کنم؟', 'فرم آنلاین درخواست را در صفحه <a href="/demo/">درخواست دمو و مشاوره</a> تکمیل کنید یا با شماره ۰۹۳۳۵۲۶۲۵۲۳ (تلفن و تلگرام) تماس بگیرید.'],
+    ['چگونه دمو یا مشاوره درخواست کنم؟', 'فرم آنلاین درخواست را در صفحه <a href="/demo/">درخواست دمو</a> تکمیل کنید یا با شماره ۰۹۳۳۵۲۶۲۵۲۳ (تلفن و تلگرام) تماس بگیرید.'],
   ]],
 ];
 const allFaq = faqGroups.flatMap((g) => g[1]);
@@ -293,6 +346,7 @@ const privacy = {
     <ul>
       <li><strong>مرور وب‌سایت:</strong> این وب‌سایت از کوکی‌های ردیابی یا ابزارهای تحلیل بازدید استفاده نمی‌کند. ارائه‌دهندگان میزبانی و شبکه تحویل محتوا ممکن است برای ارائه سرویس و امنیت، اطلاعات فنی مانند نشانی IP و نوع مرورگر را در گزارش‌های خود ثبت کنند.</li>
       <li><strong>فرم‌های آنلاین:</strong> فرم‌های درخواست و سفارش در سرویس Google Forms قرار دارند. اطلاعاتی که در این فرم‌ها وارد می‌کنید (مانند نام، اطلاعات تماس و شرح نیاز) در اختیار CCAI قرار می‌گیرد و سیاست‌های Google نیز بر آن اعمال می‌شود.</li>
+      <li><strong>فرم درخواست دمو:</strong> در این فرم نام، ایمیل کاری، کشور، شماره موبایل، نام سازمان و سمت شغلی شما و شرح نیاز و نتیجه مورد انتظارتان را می‌پرسیم. وب‌سایت سازمان، صنعت، زمینه فنی و لینک ویدیوی نمونه اختیاری‌اند. در این فرم فایلی بارگذاری نمی‌شود. اگر لینک ویدیو بدهید، فقط برای بررسی همان درخواست آن را باز می‌کنیم. این اطلاعات را برای بررسی درخواست، آماده‌کردن دمو و تماس با شما برای هماهنگی و پیگیری به کار می‌بریم. پاسخ‌های فرم در حساب Google متعلق به CCAI ذخیره می‌شوند.</li>
       <li><strong>تماس مستقیم:</strong> اطلاعاتی که در تماس تلفنی یا پیام‌رسان با ما در میان می‌گذارید.</li>
     </ul>
     <h2>۳. نحوه استفاده از اطلاعات</h2>

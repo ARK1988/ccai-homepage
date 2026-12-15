@@ -21,7 +21,7 @@ const body = `
       <p class="hero-tagline"><span class="t-cctv"><span class="en">CCTV</span> ضبط می‌کند؛</span> <span class="t-ccai"><span class="en">CCAI</span> تحلیل می‌کند.</span></p>
       <p class="lead">CCAI (هوش مصنوعی مداربسته) تصاویر دوربین‌های مداربسته را در محل و با بینایی ماشین تحلیل می‌کند، رخدادهای مهم را در لحظه و در ویدیوهای ضبط‌شده تشخیص می‌دهد و با هشدار و گزارش به شما اطلاع می‌دهد.</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="/demo/">درخواست دمو و مشاوره ${icon('arrow')}</a>
+        <a class="btn btn-primary" href="/demo/">درخواست دمو ${icon('arrow')}</a>
         <a class="btn btn-ghost" href="/capabilities/">مشاهده قابلیت‌ها</a>
       </div>
       <ul class="hero-points">

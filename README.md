@@ -16,7 +16,7 @@ npm run images    # rebuild WebP images in assets/img from originals in images/
 
 | Path | Purpose |
 |---|---|
-| `_src/content/site.mjs` | Business facts: contact, capabilities (+ verification status), industries, use cases, nav, order form |
+| `_src/content/site.mjs` | Business facts: contact, capabilities (+ verification status), industries, use cases, nav, order form, and `demoForm` (the Request a Demo Google Form link; see `_docs/DEMO-FORM-SETUP.md`) |
 | `_src/content/pricing.mjs` | **All prices** (USD hardware, software rates, support) and the calculator events. See `_docs/PRICING-MODEL.md`. |
 | `assets/js/estimate.js` | Pricing engine: pure functions, used by the calculator page and `npm test` |
 | `_src/content/*.mjs` | Page content: home, capabilities (+ `capability-details`), use cases, industries (+ `industry-details`), pricing pages, company pages, blog (+ `blog-technical`) |

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { site } from './content/site.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP_DIRS = new Set(['node_modules', '.git', '_src', '_docs', 'images', 'videos', 'cc-ai.ir']);
@@ -63,6 +64,13 @@ for (const f of files) {
   }
   policy(f, html, 'page source');
   if (html.includes('%ENGINE_VER%')) err(f, 'unreplaced %ENGINE_VER% placeholder');
+  // Demo form: only a real public Google Forms embed may be published; no file uploads anywhere on the site.
+  for (const m of html.matchAll(/<iframe[^>]*\ssrc="([^"]*)"/g)) {
+    if (!/^https:\/\/docs\.google\.com\/forms\/d\/e\/[A-Za-z0-9_-]{20,}\/viewform\?embedded=true&(amp;)?hl=fa$/.test(m[1])) err(f, `unexpected iframe src (only the Google Forms demo embed is allowed): ${m[1]}`);
+    else if (site.orderFormBase && m[1].startsWith(site.orderFormBase)) err(f, 'demo embed points at the order form (a local preview build?); set site.demoForm to the demo form or rebuild without DEMO_FORM_URL');
+  }
+  if (/<input[^>]*type="file"/i.test(html)) err(f, 'file upload input found (the site must not collect video files)');
+  if (/PLACEHOLDER|REPLACE_WITH|YOUR_FORM_ID/.test(html)) err(f, 'unreplaced placeholder text');
   // FAQPage only where the same questions are visible on the page
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     let g; try { g = JSON.parse(m[1])['@graph'] || []; } catch { continue; }
