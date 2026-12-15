@@ -214,7 +214,7 @@ function ucPage(u) {
     <h1>${d.title.split(' | ')[0]}</h1>
     <p class="lead">${d.lead}</p>
     <div class="btn-row">
-      <a class="btn btn-primary" href="/demo/">درخواست ارزیابی پروژه ${icon('arrow')}</a>
+      <a class="btn btn-primary" href="${site.demoHref}">درخواست ارزیابی پروژه ${icon('arrow')}</a>
       <a class="btn btn-ghost" href="/pricing-calculator/">برآورد هزینه</a>
     </div>
   </div>
@@ -276,7 +276,7 @@ function ucPage(u) {
     </aside>
   </div>
 </section>
-${cta({ title: 'این سناریو را برای سایت خودتان بررسی کنیم؟', text: 'تعداد و جانمایی دوربین‌ها و رخدادهای مهم را بگویید تا راهکار، معماری و برآورد هزینه پیشنهاد شود.', primary: ['درخواست ارزیابی پروژه', '/demo/'], secondary: ['برآورد هزینه', '/pricing-calculator/'] })}`;
+${cta({ title: 'این سناریو را برای سایت خودتان بررسی کنیم؟', text: 'تعداد و جانمایی دوربین‌ها و رخدادهای مهم را بگویید تا راهکار، معماری و برآورد هزینه پیشنهاد شود.', primary: ['درخواست ارزیابی پروژه', site.demoHref], secondary: ['برآورد هزینه', '/pricing-calculator/'] })}`;
   return {
     path, type: 'usecase', title: d.title, description: d.description, body,
     breadcrumbs: [['راهکارها', '/use-cases/'], [u.name, path]],
@@ -310,7 +310,7 @@ const hub = {
       <p class="small-note">قابلیت‌ها: ${data[u.slug].caps.map(([s]) => capBySlug(s).name).join('، ')}</p></div>`).join('')}</div>
   </div>
 </section>
-${cta({ title: 'مسئله شما در این فهرست نیست؟', text: 'سناریوی موردنظرتان را شرح دهید تا امکان‌پذیری و ترکیب قابلیت‌های لازم بررسی شود.', primary: ['درخواست مشاوره فنی', '/demo/'], secondary: ['برآورد هزینه', '/pricing-calculator/'] })}`,
+${cta({ title: 'مسئله شما در این فهرست نیست؟', text: 'سناریوی موردنظرتان را شرح دهید تا امکان‌پذیری و ترکیب قابلیت‌های لازم بررسی شود.', primary: ['درخواست مشاوره فنی', site.demoHref], secondary: ['برآورد هزینه', '/pricing-calculator/'] })}`,
   schema: [{ '@type': 'ItemList', '@id': `${abs('/use-cases/')}#list`, name: 'راهکارهای CCAI',
     itemListElement: useCases.map((u, i) => ({ '@type': 'ListItem', position: i + 1, name: u.name, url: abs(`/use-cases/${u.slug}/`) })) }],
 };

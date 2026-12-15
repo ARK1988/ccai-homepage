@@ -33,6 +33,9 @@ export const site = {
   // A malformed link stops the build. DEMO_FORM_URL in the environment overrides it for a local preview only.
   // Connected 2026-12-15 (published, owner-configured form).
   demoForm: process.env.DEMO_FORM_URL || 'https://docs.google.com/forms/d/e/1FAIpQLSf5TJ71xrXO2umJwvWem-CP5dw4mGd02eEZoIz7r-6O0f-qPg/viewform',
+  // Where every "request a demo" CTA on the site points: straight to the embedded published form on /demo/.
+  // Derived from demoForm, so connecting/disconnecting the form changes every CTA at once.
+  get demoHref() { return this.demoForm ? '/demo/#demo-form' : '/demo/'; },
   logo: '/assets/img/logo-512.png',
   ogImage: '/assets/img/og-ccai.jpg',
   buildDate: '2026-12-15',

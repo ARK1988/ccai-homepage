@@ -69,6 +69,21 @@ for (const f of files) {
     if (!/^https:\/\/docs\.google\.com\/forms\/d\/e\/[A-Za-z0-9_-]{20,}\/viewform\?embedded=true&(amp;)?hl=fa$/.test(m[1])) err(f, `unexpected iframe src (only the Google Forms demo embed is allowed): ${m[1]}`);
     else if (site.orderFormBase && m[1].startsWith(site.orderFormBase)) err(f, 'demo embed points at the order form (a local preview build?); set site.demoForm to the demo form or rebuild without DEMO_FORM_URL');
   }
+  // Demo-request destinations (see site.demoHref): every demo / assessment / consultation CTA must reach the
+  // published demo form, never the order form, an edit link or the removed PoC page.
+  if (/docs\.google\.com\/forms\/d\/(?!e\/)/.test(html)) err(f, 'Google Forms edit/owner URL in public output (use the /d/e/…/viewform responder link)');
+  if (/request-a-poc/.test(html)) err(f, 'link to the removed /request-a-poc/ page');
+  const formIds = new Set([site.orderFormBase, site.demoForm].filter(Boolean).map((u) => u.match(/\/d\/e\/([^/]+)/)[1]));
+  for (const m of html.matchAll(/docs\.google\.com\/forms\/d\/e\/([A-Za-z0-9_-]+)/g)) if (!formIds.has(m[1])) err(f, `unknown Google Form id ${m[1]} (only site.orderForm and site.demoForm are allowed)`);
+  const demoTargets = new Set([site.demoHref, '#demo-form', ...(site.demoForm ? [site.demoForm + '?hl=fa'] : [])]);
+  // Applies while the demo form is connected (with site.demoForm empty, /demo/ falls back to the order form).
+  if (site.demoForm) for (const m of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+    const href = ((m[1].match(/\shref="([^"]*)"/) || [])[1] || '').replace(/&amp;/g, '&');
+    const text = m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (site.orderFormBase && href.startsWith(site.orderFormBase) && !/سفارش/.test(text)) err(f, `order-form link not labelled as an order ("${text}")`);
+    const inPageAnchor = href.startsWith('#') && href !== '#demo-form'; // e.g. a table-of-contents link to a section about evaluation
+    if (/دمو|ارزیابی|امکان‌سنجی|مشاوره/.test(text) && !inPageAnchor && !demoTargets.has(href)) err(f, `demo CTA "${text}" points to ${href || '(no href)'} instead of ${site.demoHref}`);
+  }
   if (/<input[^>]*type="file"/i.test(html)) err(f, 'file upload input found (the site must not collect video files)');
   if (/PLACEHOLDER|REPLACE_WITH|YOUR_FORM_ID/.test(html)) err(f, 'unreplaced placeholder text');
   // FAQPage only where the same questions are visible on the page

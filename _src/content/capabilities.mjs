@@ -71,7 +71,7 @@ function capPage({ slug, title, description, lead, media, content, faq, relatedI
       <p class="lead">${lead}</p>
       <p>${badge(c.status, true)}</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="/demo/">${c.status === 'core' ? 'درخواست دمو این قابلیت' : 'درخواست امکان‌سنجی'} ${icon('arrow')}</a>
+        <a class="btn btn-primary" href="${site.demoHref}">${c.status === 'core' ? 'درخواست دمو این قابلیت' : 'درخواست امکان‌سنجی'} ${icon('arrow')}</a>
         <a class="btn btn-ghost" href="/pricing-calculator/">برآورد هزینه</a>
       </div>
     </div>
@@ -95,7 +95,7 @@ function capPage({ slug, title, description, lead, media, content, faq, relatedI
     </aside>
   </div>
 </section>
-${cta({ title: c.status === 'core' ? undefined : 'این قابلیت برای پروژه شما امکان‌پذیر است؟', text: c.status === 'core' ? undefined : 'تصاویر نمونه دوربین‌ها و شرح نیازتان را بفرستید تا امکان‌پذیری، الزامات و برآورد هزینه بررسی شود.', primary: [c.status === 'core' ? 'درخواست دمو' : 'درخواست امکان‌سنجی', '/demo/'], secondary: ['برآورد هزینه پروژه', '/pricing-calculator/'] })}`;
+${cta({ title: c.status === 'core' ? undefined : 'این قابلیت برای پروژه شما امکان‌پذیر است؟', text: c.status === 'core' ? undefined : 'تصاویر نمونه دوربین‌ها و شرح نیازتان را بفرستید تا امکان‌پذیری، الزامات و برآورد هزینه بررسی شود.', primary: [c.status === 'core' ? 'درخواست دمو' : 'درخواست امکان‌سنجی', site.demoHref], secondary: ['برآورد هزینه پروژه', '/pricing-calculator/'] })}`;
   return {
     path, type: 'capability', title, description, body,
     breadcrumbs: [['قابلیت‌ها', '/capabilities/'], [c.name, path]],
@@ -484,7 +484,7 @@ const hubBody = `
     </table></div>
   </div>
 </section>
-${cta({ title: 'قابلیت موردنیازتان را در این فهرست نمی‌بینید؟', text: 'سامانه CCAI توسعه‌پذیر است. نیاز خود را شرح دهید تا امکان‌پذیری آن روی تصاویر محیط شما بررسی شود.', primary: ['درخواست مشاوره فنی', '/demo/'] })}`;
+${cta({ title: 'قابلیت موردنیازتان را در این فهرست نمی‌بینید؟', text: 'سامانه CCAI توسعه‌پذیر است. نیاز خود را شرح دهید تا امکان‌پذیری آن روی تصاویر محیط شما بررسی شود.', primary: ['درخواست مشاوره فنی', site.demoHref] })}`;
 
 pages.unshift({
   path: '/capabilities/', type: 'page',

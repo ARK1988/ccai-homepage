@@ -111,7 +111,7 @@ const technology = {
     <div class="grid grid-3">${platformFeatures.map((f) => `<div class="card reveal"><div class="icon-box">${icon(f.icon)}</div><h3>${f.title}</h3><p>${f.text}</p></div>`).join('')}</div>
   </div>
 </section>
-${cta({ primary: ['درخواست مشاوره فنی', '/demo/'] })}`,
+${cta({ primary: ['درخواست مشاوره فنی', site.demoHref] })}`,
   schema: [],
 };
 
@@ -182,15 +182,16 @@ const contact = {
         <li><span class="icon-box">${icon('phone')}</span><div><strong>تلفن</strong>${phoneLink}</div></li>
         <li><span class="icon-box">${icon('send')}</span><div><strong>تلگرام</strong>از طریق همین شماره: <span class="phone">${site.phoneDisplay}</span></div></li>
         <li><span class="icon-box">${icon('pin')}</span><div><strong>نشانی</strong>${site.addressFull}</div></li>
-        <li><span class="icon-box">${icon('file')}</span><div><strong>فرم آنلاین</strong><a href="${site.orderForm}" target="_blank" rel="noopener">فرم درخواست و سفارش CCAI</a></div></li>
+        <li><span class="icon-box">${icon('file')}</span><div><strong>درخواست دمو</strong><a href="${site.demoHref}">فرم درخواست دمو</a></div></li>
+        <li><span class="icon-box">${icon('file')}</span><div><strong>ثبت سفارش</strong><a href="${site.orderForm}" target="_blank" rel="noopener">فرم ثبت سفارش CCAI</a></div></li>
       </ul>
     </div>
     <div class="card">
       <h2 style="font-size:1.2rem">ثبت درخواست آنلاین</h2>
       <p>سریع‌ترین راه برای شروع، تکمیل فرم آنلاین است. پس از بررسی، کارشناسان CCAI با شما تماس می‌گیرند.</p>
       <p>برای پاسخ دقیق‌تر، این اطلاعات را آماده داشته باشید: نوع محل، تعداد دوربین‌ها، برند دوربین‌ها یا دستگاه ضبط و رخدادهایی که برایتان مهم است.</p>
-      ${orderBtn()}
-      <p style="margin-top:14px;font-size:.9rem;color:var(--muted)">فرم در سرویس Google Forms باز می‌شود.</p>
+      <a class="btn btn-primary" href="${site.demoHref}">ثبت درخواست دمو ${icon('arrow')}</a>
+      <p style="margin-top:14px;font-size:.9rem;color:var(--muted)">فرم درخواست دمو در سرویس Google Forms قرار دارد. ثبت آن درخواست پیگیری است، نه تعیین قطعی زمان دمو یا خرید.</p>
     </div>
   </div>
 </section>`,
@@ -311,7 +312,7 @@ const faqGroups = [
   ['هزینه و خرید', [
     ...pricingFaq.filter(([q]) => ['لایسنس نرم‌افزار چگونه محاسبه می‌شود؟', 'چه عواملی هزینه تحلیل ویدیو با هوش مصنوعی را تعیین می‌کند؟', 'آیا پشتیبانی اولیه در قیمت گنجانده شده است؟', 'چه زمانی سرور Core لازم است؟'].includes(q)),
     ['هزینه هوش مصنوعی مداربسته چقدر است؟', 'هزینه هر پروژه از سخت‌افزار پردازشی (واحد Edge از $650 برای تا ۴ دوربین تا سرور Core $7,500 برای تا ۴۸ دوربین) و لایسنس دائمی نرم‌افزار تشکیل می‌شود که به تعداد دوربین‌ها و رخدادهای انتخابی بستگی دارد. برای برآورد پروژه خودتان از <a href="/pricing-calculator/">محاسبه‌گر برآورد هزینه</a> استفاده کنید. <a href="/pricing/">جزئیات قیمت</a>'],
-    ['چگونه دمو یا مشاوره درخواست کنم؟', 'فرم آنلاین درخواست را در صفحه <a href="/demo/">درخواست دمو</a> تکمیل کنید یا با شماره ۰۹۳۳۵۲۶۲۵۲۳ (تلفن و تلگرام) تماس بگیرید.'],
+    ['چگونه دمو یا مشاوره درخواست کنم؟', `فرم آنلاین درخواست را در صفحه <a href="${site.demoHref}">درخواست دمو</a> تکمیل کنید یا با شماره ۰۹۳۳۵۲۶۲۵۲۳ (تلفن و تلگرام) تماس بگیرید.`],
   ]],
 ];
 const allFaq = faqGroups.flatMap((g) => g[1]);
@@ -326,7 +327,7 @@ const faq = {
     ${faqGroups.map(([g, items]) => `<h2 style="margin-top:1.6em">${g}</h2>${faqList(items)}`).join('')}
   </div>
 </section>
-${cta({ title: 'پاسخ پرسش خود را پیدا نکردید؟', text: 'با کارشناسان CCAI گفتگو کنید.', primary: ['درخواست مشاوره', '/demo/'], secondary: ['تماس با ما', '/contact/'] })}`,
+${cta({ title: 'پاسخ پرسش خود را پیدا نکردید؟', text: 'با کارشناسان CCAI گفتگو کنید.', primary: ['درخواست مشاوره', site.demoHref], secondary: ['تماس با ما', '/contact/'] })}`,
   webPageExtra: { mainEntity: faqSchema(allFaq, '').mainEntity },
   schema: [],
 };

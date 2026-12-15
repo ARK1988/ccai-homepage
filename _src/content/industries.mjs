@@ -28,7 +28,7 @@ function indPage({ slug, title, description, lead, challenges, data, events, val
       <h1>${title.split(' | ')[0]}</h1>
       <p class="lead">${lead}</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="/demo/">درخواست دمو ${icon('arrow')}</a>
+        <a class="btn btn-primary" href="${site.demoHref}">درخواست دمو ${icon('arrow')}</a>
         <a class="btn btn-ghost" href="/pricing-calculator/">برآورد هزینه</a>
       </div>
     </div>
@@ -88,11 +88,11 @@ function indPage({ slug, title, description, lead, challenges, data, events, val
       ${relatedList('راهکارهای مرتبط', ucs.map((u) => [u.name, `/use-cases/${u.slug}/`]))}
       ${relatedList('قابلیت‌های به‌کاررفته', caps.map((s) => { const c = capBySlug(s); return [c.name, capHref(c)]; }))}
       ${relatedList('صنایع دیگر', industries.filter((i) => i.page && i.slug !== slug).map((i) => [i.name, `/industries/${i.slug}/`]))}
-      <div class="card"><h2>شروع با دوربین‌های فعلی</h2><p>تعداد دوربین‌ها و رخدادهای مهم برایتان را بگویید تا راهکار و معماری مناسب پیشنهاد شود.</p><a class="btn btn-dark" href="/demo/">درخواست ارزیابی پروژه</a></div>
+      <div class="card"><h2>شروع با دوربین‌های فعلی</h2><p>تعداد دوربین‌ها و رخدادهای مهم برایتان را بگویید تا راهکار و معماری مناسب پیشنهاد شود.</p><a class="btn btn-dark" href="${site.demoHref}">درخواست ارزیابی پروژه</a></div>
     </aside>
   </div>
 </section>
-${cta({ title: `ارزیابی پروژه برای ${ind.name}`, text: 'جانمایی دوربین‌ها و رخدادهای مهم را بگویید تا امکان‌پذیری، معماری و برآورد هزینه بررسی شود.', primary: ['درخواست ارزیابی پروژه', '/demo/'], secondary: ['برآورد هزینه', '/pricing-calculator/'] })}`;
+${cta({ title: `ارزیابی پروژه برای ${ind.name}`, text: 'جانمایی دوربین‌ها و رخدادهای مهم را بگویید تا امکان‌پذیری، معماری و برآورد هزینه بررسی شود.', primary: ['درخواست ارزیابی پروژه', site.demoHref], secondary: ['برآورد هزینه', '/pricing-calculator/'] })}`;
   return {
     path, type: 'industry', title, description, body,
     ...(ind.image ? { image: `/assets/img/scenes/${ind.image}-1280.webp` } : {}),
@@ -292,7 +292,7 @@ const hubBody = `
     <p>در مدارس، دانشگاه‌ها، اماکن عمومی و صنایعی که در فهرست بالا نیستند، مسائل معمولاً همان مسائل آشناست: کنترل تردد، حفاظت محدوده‌ها، ایمنی افراد و بازبینی سریع رخدادها. برای این محیط‌ها از <a href="/use-cases/">راهکارها</a> شروع کنید؛ به‌ویژه ${'<a href="/use-cases/access-control/">کنترل تردد</a>'}، ${'<a href="/use-cases/perimeter-security/">حفاظت محیطی</a>'} و ${'<a href="/use-cases/multi-site-monitoring/">پایش متمرکز چند سایت</a>'}. در محیط‌هایی با حضور کودکان یا عموم مردم، ملاحظات حریم خصوصی و اطلاع‌رسانی اهمیت بیشتری دارد.</p>
   </div>
 </section>
-${cta({ title: 'صنعت شما در این فهرست نیست؟', text: 'شرح دهید دوربین‌هایتان کجا نصب شده‌اند و چه رخدادهایی برایتان مهم است تا امکان‌پذیری آن بررسی شود.', primary: ['درخواست مشاوره فنی', '/demo/'] })}`;
+${cta({ title: 'صنعت شما در این فهرست نیست؟', text: 'شرح دهید دوربین‌هایتان کجا نصب شده‌اند و چه رخدادهایی برایتان مهم است تا امکان‌پذیری آن بررسی شود.', primary: ['درخواست مشاوره فنی', site.demoHref] })}`;
 
 pages.unshift({
   path: '/industries/', type: 'page',

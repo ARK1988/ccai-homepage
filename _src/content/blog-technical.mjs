@@ -1,6 +1,7 @@
 // Technical knowledge-base articles (Dec 2026 expansion). General industry knowledge is cited to
 // standards; CCAI-specific statements are limited to what is published elsewhere on the site.
 import { pricing as P } from './pricing.mjs';
+import { site } from './site.mjs';
 
 const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const usd = (x) => `<bdi class="usd">$${x.toLocaleString('en-US')}</bdi>`;
@@ -72,7 +73,7 @@ export default [
   <li>دسترسی شبکه‌ای به جریان ویدیو (RTSP/ONVIF) یا ضبط‌کننده را بررسی کنید.</li>
   <li>دوربین‌هایی را که برای قابلیت موردنظر مناسب نیستند (مثلاً دوربین دید کلی برای چهره) شناسایی کنید.</li>
 </ol>
-<p>CCAI این بررسی را در ارزیابی فنی پیش از اجرا انجام می‌دهد. <a href="/demo/">درخواست ارزیابی</a> · <a href="/pricing-calculator/">برآورد هزینه</a></p>
+<p>CCAI این بررسی را در ارزیابی فنی پیش از اجرا انجام می‌دهد. <a href="${site.demoHref}">درخواست ارزیابی</a> · <a href="/pricing-calculator/">برآورد هزینه</a></p>
 
 <h2 id="references">منابع</h2>
 <ul class="refs">

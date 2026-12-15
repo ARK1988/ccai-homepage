@@ -62,8 +62,9 @@ code, .ltr { direction: ltr; unicode-bidi: isolate; }
 .section.soft { background: var(--soft); }
 /* Skip rendering work for off-screen sections until they approach the viewport */
 main > .section { content-visibility: auto; contain-intrinsic-size: auto 900px; }
-/* The demo form section holds an embedded form: always render it (no placeholder height, correct contrast audits). */
-main > #demo-form { content-visibility: visible; contain-intrinsic-size: none; }
+/* The demo form section holds an embedded form: always render it, and the sections above it on /demo/, so links to
+   /demo/#demo-form land at the top of the form (placeholder heights would shift it after the jump). */
+main > #demo-form, main:has(> #demo-form) > .section { content-visibility: visible; contain-intrinsic-size: none; }
 .section.dark { background: var(--navy-950); color: #c9d6e4; }
 .section.dark h2, .section.dark h3 { color: var(--white); }
 .section-head { max-width: 760px; margin-bottom: clamp(28px, 4vw, 48px); }

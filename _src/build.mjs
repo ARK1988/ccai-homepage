@@ -73,9 +73,9 @@ const header = (p) => `
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="باز و بسته کردن منو">${icon('menu')}${icon('x')}</button>
     <nav class="main-nav" id="main-nav" aria-label="منوی اصلی">
       <ul>${nav.map(([t, h]) => `<li><a href="${h}"${p.path.startsWith(h) && h !== '/' ? ' aria-current="page"' : ''}>${t}</a></li>`).join('')}</ul>
-      <a class="btn btn-primary mobile-cta" href="/demo/">درخواست دمو</a>
+      <a class="btn btn-primary mobile-cta" href="${site.demoHref}">درخواست دمو</a>
     </nav>
-    <a class="btn btn-primary header-cta" href="/demo/">درخواست دمو</a>
+    <a class="btn btn-primary header-cta" href="${site.demoHref}">درخواست دمو</a>
   </div>
 </header>`;
 
@@ -107,7 +107,7 @@ const footer = () => `
           <li><a href="/technology/">فناوری و معماری</a></li>
           <li><a href="/pricing/">قیمت</a></li>
           <li><a href="/pricing-calculator/">محاسبه‌گر برآورد هزینه</a></li>
-          <li><a href="/demo/">درخواست دمو</a></li>
+          <li><a href="${site.demoHref}">درخواست دمو</a></li>
           <li><a href="/blog/">دانشنامه</a></li>
           <li><a href="/faq/">پرسش‌های متداول</a></li>
           <li><a href="/privacy/">حریم خصوصی</a></li>

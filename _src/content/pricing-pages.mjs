@@ -88,7 +88,7 @@ export const pricingFaq = [
   ['آیا پشتیبانی اولیه در قیمت گنجانده شده است؟', `بله. ${fa(P.support.includedMonths)} ماه اول پشتیبانی پس از استقرار در برآورد اولیه گنجانده شده است. پس از آن، پشتیبانی و نگهداری سالانه برابر ${pct(P.support.annualRate)} ارزش اولیه پروژه (سخت‌افزار و لایسنس نرم‌افزار) برآورد می‌شود.${P.approval.support === 'owner-approved' ? '' : ` ${P.supportProposedFa.note}`} دامنه نهایی پشتیبانی تابع قرارداد است.`],
   ['آیا چند رخداد می‌تواند هم‌زمان روی یک دوربین فعال باشد؟', 'بله؛ می‌توانید چند رخداد را برای پروژه انتخاب کنید. هر رخداد بار پردازشی اضافه می‌کند و ترکیب نهایی رخدادها در هر دوربین، در ارزیابی فنی از نظر ظرفیت سخت‌افزار تأیید می‌شود.'],
   ['آیا CCAI با دوربین‌های مداربسته موجود کار می‌کند؟', 'بله. CCAI به دوربین‌ها و ضبط‌کننده‌های (NVR/DVR) برندهای مختلف متصل می‌شود. کیفیت و جانمایی هر دوربین برای قابلیت موردنظر بررسی می‌شود؛ برای برخی قابلیت‌ها مانند پلاک‌خوانی یا شناسایی چهره ممکن است جابه‌جایی یا دوربین تکمیلی لازم باشد. <a href="/blog/camera-requirements-for-ai-video-analytics/">الزامات دوربین</a>'],
-  ['برای بیش از ۴۸ دوربین چه باید کرد؟', `برآورد خودکار تا ${fa(P.maxChannels)} کانال انجام می‌شود. برای پروژه‌های بزرگ‌تر، طراحی سخت‌افزار و قیمت در ارزیابی فنی اختصاصی تعیین می‌شود. از طریق <a href="/demo/">درخواست ارزیابی</a> یا تماس با ${site.phoneDisplay} اقدام کنید.`],
+  ['برای بیش از ۴۸ دوربین چه باید کرد؟', `برآورد خودکار تا ${fa(P.maxChannels)} کانال انجام می‌شود. برای پروژه‌های بزرگ‌تر، طراحی سخت‌افزار و قیمت در ارزیابی فنی اختصاصی تعیین می‌شود. از طریق <a href="${site.demoHref}">درخواست ارزیابی</a> یا تماس با ${site.phoneDisplay} اقدام کنید.`],
 ];
 
 // ================================================================ /pricing/
@@ -99,7 +99,7 @@ const pricingPage = {
   breadcrumbs: [['قیمت', '/pricing/']],
   body: `${hero({ crumbs: [['قیمت', '/pricing/']], eyebrow: '<span class="en">Pricing (USD)</span>', h1: 'قیمت هوش مصنوعی مداربسته CCAI',
     lead: 'هزینه هر پروژه از چهار جزء شفاف تشکیل می‌شود: سخت‌افزار پردازشی، لایسنس دائمی نرم‌افزار، برآورد اولیه کل پروژه و پشتیبانی سالانه پس از ۶ ماه اول. همه مبالغ به دلار آمریکا هستند.',
-    ctas: `<div class="btn-row"><a class="btn btn-primary" href="/pricing-calculator/">محاسبه برآورد هزینه پروژه ${icon('arrow')}</a><a class="btn btn-ghost" href="/demo/">درخواست پیش‌فاکتور</a></div>` })}
+    ctas: `<div class="btn-row"><a class="btn btn-primary" href="/pricing-calculator/">محاسبه برآورد هزینه پروژه ${icon('arrow')}</a><a class="btn btn-ghost" href="${site.demoHref}">درخواست ارزیابی و پیش‌فاکتور</a></div>` })}
 <section class="section">
   <div class="container">
     <div class="answer-box" style="max-width:900px"><span class="label">قیمت در یک نگاه</span>
@@ -181,7 +181,7 @@ const pricingPage = {
     ${faqList(pricingFaq)}
   </div>
 </section>
-${cta({ title: 'برآورد هزینه پروژه خودتان را ببینید', text: 'تعداد دوربین‌ها، معماری و رخدادها را انتخاب کنید تا برآورد سخت‌افزار، لایسنس، کل پروژه و پشتیبانی سالانه را ببینید.', primary: ['محاسبه برآورد هزینه', '/pricing-calculator/'], secondary: ['درخواست پیش‌فاکتور', '/demo/'] })}`,
+${cta({ title: 'برآورد هزینه پروژه خودتان را ببینید', text: 'تعداد دوربین‌ها، معماری و رخدادها را انتخاب کنید تا برآورد سخت‌افزار، لایسنس، کل پروژه و پشتیبانی سالانه را ببینید.', primary: ['محاسبه برآورد هزینه', '/pricing-calculator/'], secondary: ['درخواست ارزیابی و پیش‌فاکتور', site.demoHref] })}`,
   schema: [
     { '@type': 'SoftwareApplication', '@id': `${site.url}/#software`, name: 'CCAI', alternateName: 'هوش مصنوعی مداربسته', applicationCategory: 'SecurityApplication', operatingSystem: 'On-premises appliance',
       description: 'سامانه تحلیل ویدیوی دوربین مداربسته با هوش مصنوعی؛ لایسنس دائمی بر اساس تعداد کانال و رخدادها.', publisher: { '@id': `${site.url}/#organization` }, url: abs('/pricing/') },
@@ -266,6 +266,7 @@ const calcPage = {
     <div class="lead-box" id="lead" hidden>
       <h2>درخواست پیش‌فاکتور دقیق</h2>
       <p>مشخصات زیر همراه با برآورد شما در فرم سفارش CCAI (Google Forms) قرار می‌گیرد. فرم در زبانه جدید باز می‌شود و <strong>درخواست شما فقط پس از زدن دکمه «ارسال» در همان فرم ثبت می‌شود.</strong> فرم سفارش شماره تلفن را الزامی می‌داند.</p>
+      <p class="help">فقط دمو یا بررسی اولیه می‌خواهید؟ <a href="${site.demoHref}">فرم درخواست دمو</a> را تکمیل کنید.</p>
       <form id="lead-form" novalidate>
         <div class="lead-grid">
           <div><label for="l-name">نام و نام خانوادگی *</label><input id="l-name" name="name" required autocomplete="name"></div>
@@ -311,7 +312,7 @@ const calcPage = {
     ${faqList(pricingFaq)}
   </div>
 </section>
-${cta({ title: 'برآورد دقیق‌تر می‌خواهید؟', text: 'با تصاویر نمونه دوربین‌ها و شرح نیازتان، ارزیابی فنی و پیش‌فاکتور دقیق دریافت کنید.', primary: ['درخواست ارزیابی و پیش‌فاکتور', '/demo/'], secondary: ['صفحه قیمت', '/pricing/'] })}`,
+${cta({ title: 'برآورد دقیق‌تر می‌خواهید؟', text: 'با تصاویر نمونه دوربین‌ها و شرح نیازتان، ارزیابی فنی و پیش‌فاکتور دقیق دریافت کنید.', primary: ['درخواست ارزیابی و پیش‌فاکتور', site.demoHref], secondary: ['صفحه قیمت', '/pricing/'] })}`,
   schema: [
     { '@type': 'WebApplication', '@id': `${abs('/pricing-calculator/')}#app`, name: 'محاسبه‌گر برآورد هزینه CCAI', applicationCategory: 'BusinessApplication', operatingSystem: 'Any (web browser)',
       isAccessibleForFree: true, inLanguage: 'fa-IR', publisher: { '@id': `${site.url}/#organization` }, url: abs('/pricing-calculator/') },
