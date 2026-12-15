@@ -18,6 +18,7 @@ const body = `
     <div>
       <p class="eyebrow">تحلیل ویدیو با هوش مصنوعی · <span class="en">AI Video Analytics</span></p>
       <h1>دوربین‌های مداربسته فعلی‌تان را با <span class="accent">هوش مصنوعی</span> هوشمند کنید</h1>
+      <p class="hero-tagline"><span class="t-cctv"><span class="en">CCTV</span> ضبط می‌کند؛</span> <span class="t-ccai"><span class="en">CCAI</span> تحلیل می‌کند.</span></p>
       <p class="lead">CCAI (هوش مصنوعی مداربسته) تصاویر دوربین‌های مداربسته را در محل و با بینایی ماشین تحلیل می‌کند، رخدادهای مهم را در لحظه و در ویدیوهای ضبط‌شده تشخیص می‌دهد و با هشدار و گزارش به شما اطلاع می‌دهد.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="/demo/">درخواست دمو و مشاوره ${icon('arrow')}</a>
@@ -54,6 +55,54 @@ const body = `
       <p>هوش مصنوعی این ضبط منفعل را به <strong>پایش فعال</strong> تبدیل می‌کند: مدل‌ها پیوسته تصاویر را تحلیل می‌کنند و تنها رخدادهای مهم را، همراه با زمان و تصویر، به اطلاع افراد مسئول می‌رسانند.</p>
       <a class="link-arrow" href="/blog/traditional-cctv-vs-ai-video-analytics/">تفاوت دوربین مداربسته سنتی و هوشمند ${icon('arrow')}</a>
     </div>
+  </div>
+</section>
+
+<section class="section dark campaign" id="ccai-campaign" aria-labelledby="campaign-title">
+  <div class="container campaign-grid">
+    <div class="campaign-copy reveal">
+      <p class="eyebrow">نظارت تصویری هوشمند · <span class="en">AI-Powered CCTV</span></p>
+      <h2 id="campaign-title">نسل جدید نظارت تصویری را بشناسید</h2>
+      <p class="campaign-tagline"><span><span class="en">CCTV</span> ضبط می‌کند؛</span> <span class="t-ccai"><span class="en">CCAI</span> تحلیل می‌کند.</span></p>
+      <p>با CCAI، دوربین‌های نظارتی فراتر از ضبط تصاویر عمل می‌کنند. سامانه تحلیل هوشمند ویدئو (<span class="en">AI Video Analytics</span>) جریان تصویر دوربین‌ها را تحلیل می‌کند، رخدادهای تعریف‌شده برای هر پروژه را شناسایی می‌کند و اطلاعات کاربردی را در قالب هشدار و گزارش در اختیار اپراتور قرار می‌دهد.</p>
+      <div class="cc-compare">
+        <div class="cc-col">
+          <h3>دوربین مداربسته متداول</h3>
+          <ul>
+            <li>تصاویر را ضبط و نگهداری می‌کند.</li>
+            <li>معمولاً به پایش انسانی یا بازبینی بعدی وابسته است.</li>
+            <li>اساساً یک سامانه ثبت تصویر است.</li>
+          </ul>
+        </div>
+        <div class="cc-col cc-ccai">
+          <h3>با <span class="en">CCAI</span></h3>
+          <ul>
+            <li>جریان تصویر را با هوش مصنوعی تحلیل می‌کند.</li>
+            <li>رخدادهای تعریف‌شده را شناسایی می‌کند.</li>
+            <li>به اپراتور کمک می‌کند روی رخدادهای مهم تمرکز کند.</li>
+            <li>هشدار و گزارش را وارد روند پایش می‌کند.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="campaign-note">برخی سامانه‌های مداربسته امروزی هم قابلیت‌های تحلیلی دارند. CCAI یک سامانه تحلیل ویدیو با هوش مصنوعی است که به دوربین‌ها و ضبط‌کننده‌های موجود افزوده می‌شود؛ رخدادهای قابل‌تشخیص به قابلیت‌های تعریف‌شده در هر پروژه و کیفیت تصویر بستگی دارد.</p>
+      <a class="link-arrow" href="/capabilities/">چه رخدادهایی را می‌توان تعریف کرد؟ ${icon('arrow')}</a>
+    </div>
+    <figure class="campaign-visual reveal">
+      <div class="cv-frame">
+        <img src="/assets/img/ccai-campaign-scene.svg" width="600" height="420" loading="lazy" decoding="async" alt="تصویر مفهومی: ورودی یک ساختمان با دوربین نظارتی؛ کادر تشخیص هوشمند دور فردی که وارد محدوده تعریف‌شده جلوی در شده کشیده شده است.">
+        <div class="ccai-sign">
+          <div class="sign-plate">
+            <div class="sign-band" dir="ltr">${icon('cctv')}<span class="sign-brand">CCAI</span><span class="sign-label" lang="en">AI-Powered Video Surveillance</span></div>
+            <div class="sign-body">
+              <p class="sign-main">این مکان مجهز به <span class="en">CCAI</span> می‌باشد.</p>
+              <p class="sign-alert">مراقب باشید!</p>
+              <p class="sign-sub">اینجا دوربین‌ها فقط تصویر نمی‌گیرند؛ هوشمندانه تحلیل می‌کنند.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption>تصویر مفهومی کارزار CCAI؛ نمایش یک مکان یا پروژه واقعی نیست.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -123,6 +172,7 @@ const body = `
         </tbody>
       </table>
     </div>
+    <p class="small-note reveal" style="margin-top:12px">منظور از دوربین مداربسته سنتی، سامانه‌ای است که فقط تصویر را ضبط می‌کند؛ برخی سامانه‌های مداربسته امروزی نیز قابلیت‌های تحلیلی دارند.</p>
   </div>
 </section>
 

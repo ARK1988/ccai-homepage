@@ -25,6 +25,7 @@ const organization = {
   '@id': ORG_ID,
   name: site.name,
   alternateName: [site.fullName, site.faName],
+  slogan: site.slogan.en,
   url: `${site.url}/`,
   logo: { '@type': 'ImageObject', '@id': `${site.url}/#logo`, url: abs(site.logo), width: 512, height: 512, caption: 'CCAI' },
   image: { '@id': `${site.url}/#logo` },
@@ -85,6 +86,7 @@ const footer = () => `
       <div class="footer-about">
         <h2>CCAI — هوش مصنوعی مداربسته</h2>
         <p>CCAI (<span class="en">Close Circuit Artificial Intelligence</span>) سامانه تحلیل هوشمند تصاویر دوربین‌های مداربسته است که با بینایی ماشین، رخدادهای مهم را به‌صورت لحظه‌ای و از آرشیو تشخیص می‌دهد. پردازش تصاویر در محل مشتری انجام می‌شود.</p>
+        <p class="brand-sig" lang="en">${site.slogan.en}</p>
       </div>
       <div>
         <h2>قابلیت‌ها</h2>
@@ -245,6 +247,7 @@ const llms = `# CCAI — هوش مصنوعی مداربسته (Close Circuit Art
 > CCAI (هوش مصنوعی مداربسته) سامانه‌ای برای تحلیل هوشمند تصاویر دوربین‌های مداربسته با هوش مصنوعی و بینایی ماشین است. CCAI به دوربین‌ها و دستگاه‌های ضبط موجود متصل می‌شود، تصاویر را در محل مشتری پردازش می‌کند و رخدادهای مهم را به‌صورت لحظه‌ای و از ویدیوهای ضبط‌شده تشخیص می‌دهد.
 
 Key facts (as published on cc-ai.ir):
+- Brand tagline: "${site.slogan.en}" (Persian: «${site.slogan.fa}»). Meaning: a conventional CCTV system records video; CCAI analyses the video streams and detects the events configured for each project.
 - Current capabilities: object detection and classification, face detection and recognition (including facial expression), license plate recognition (ANPR/LPR), pose estimation (fall detection, fights, specific gestures), image segmentation, restricted-zone/intrusion detection, real-time alerts, historical (recorded) video analysis, reporting.
 - Project-based applications (require per-site data and tuning): PPE/helmet detection, defined suspicious-behaviour scenarios, traffic and vehicle analytics, visual defect detection, custom events.
 - Not part of the announced feature set (feasibility review only): fire and smoke detection, people/queue counting, vehicle counting, general anomaly detection, line crossing, loitering, abandoned-object detection.

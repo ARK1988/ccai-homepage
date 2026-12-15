@@ -11,6 +11,8 @@ export const site = {
   locale: 'fa_IR',
   dir: 'rtl',
   tagline: 'هوش مصنوعی برای تحلیل تصاویر دوربین‌های مداربسته',
+  // Brand slogan (campaign "CCTV records. CCAI understands."). Used in hero, campaign section, footer, About, schema, llms.txt.
+  slogan: { en: 'CCTV records. CCAI understands.', fa: 'CCTV ضبط می‌کند؛ CCAI تحلیل می‌کند.' },
   phone: '09335262523',
   phoneIntl: '+989335262523',
   phoneDisplay: '۰۹۳۳ ۵۲۶ ۲۵۲۳',
