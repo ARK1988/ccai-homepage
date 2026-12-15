@@ -7,6 +7,7 @@
   "scripts": {
     "images": "node _src/images.mjs",
     "build": "node _src/build.mjs",
+    "test": "node _src/test-estimate.mjs",
     "check": "node _src/check.mjs",
     "serve": "node _src/serve.mjs"
   },

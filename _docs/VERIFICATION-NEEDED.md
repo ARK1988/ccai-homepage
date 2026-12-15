@@ -5,8 +5,8 @@ Everything on the new site is derived from the original cc-ai.ir content or is g
 ## A. Business facts (high priority)
 | # | Item | Current site text | Where |
 |---|---|---|---|
-| A1 | **Package prices** — taken from the Oct 2025 site. Are they still current? A note "prices may change; ask for an up-to-date quote" was added. | 73–118 / 158–218 / from 345 million toman | `site.mjs → plans` |
-| A2 | Is processing hardware (server/GPU) included in the package price? | Not stated | pricing, technology |
+| A1 | ~~Package prices in toman~~. **Obsolete in phase 2:** packages and all rial/toman prices were removed. USD pricing questions are now in [PRICING-VERIFICATION.md](PRICING-VERIFICATION.md). | — | `pricing.mjs` |
+| A2 | ~~Is processing hardware included?~~ **Resolved in phase 2:** hardware is priced separately (Edge S/M/L, Core), using the owner-provided USD prices. | — | `pricing.mjs` |
 | A3 | Official email address (old commented-out code had `info@ccai.ir` — a different domain, not used). | None published | `site.mjs` |
 | A4 | Social profiles (LinkedIn/Instagram/Telegram channel) for `sameAs`. | None | `site.mjs → sameAs` |
 | A5 | Legal entity name / registration (for About page, schema `legalName`, trust). | Not stated | about |
@@ -32,13 +32,18 @@ Status legend on the site: **core** (stated on original site) · **project** (st
 | B10 | Analog cameras via DVR supported? | "compatibility checked before execution" | FAQ, technology |
 | B11 | Integration with barriers/gates, payroll/attendance software | "checked during feasibility" | LPR & corporate pages |
 | B12 | Where face galleries / events are stored; remote access mechanism | "on-site processing; storage defined per project" | face, privacy, FAQ |
-| B13 | Basic package = daily reporting only (no real-time alert)? | yes, as on the original site | pricing, FAQ |
+| B13 | ~~Basic package = daily reporting only?~~ **Obsolete in phase 2:** there are no packages. Real-time alerts are now listed in every configuration; confirm this as PRICING-VERIFICATION F1. | — | `pricing.mjs → included` |
+| B14 | Nine capabilities now have their own pages: historical analysis (core), PPE / suspicious behaviour / vehicle analytics / defect detection (project), fire & smoke / people counting / vehicle counting / anomaly detection (feasibility). Each page states its status. Confirm the statuses and the page wording. | see pages | `capability-details.mjs` |
+| B15 | New event options not on the original site: line crossing, loitering, abandoned/removed object (feasibility). | calculator, pricing | `pricing.mjs → events` |
+| B16 | Industry pages list "pilot ideas". They are explicitly *not* completed projects. Confirm none should be removed. | industry pages | `industry-details.mjs → pilots` |
+| B17 | New industry pages: warehouses, oil & gas, energy & critical infrastructure. Confirm CCAI wants to target these sectors. | industry pages | `industry-details.mjs` |
 
 ## C. Process
 | # | Item | Current site text |
 |---|---|---|
 | C1 | Demo/consultation process (4 steps: request → needs call → feasibility → proposal). | `/demo/` |
 | C2 | Is a demo free? | Not claimed |
+| C4 | The calculator pre-fills this Google Form. It needs an **Email** field, and **Phone** should be optional; see PRICING-VERIFICATION L2/L3. | `site.mjs → orderFormFields` |
 | C3 | The Google Form (`…viewform?usp=preview`) is still the right form for demo requests as well as orders? A dedicated demo form is recommended. | `site.mjs → orderForm` |
 
 ## D. Legal

@@ -25,6 +25,11 @@ Purpose: a repeatable monitoring set to track whether AI assistants mention, rec
 | fa10 | تفاوت دوربین مداربسته معمولی و هوشمند چیست؟ | /blog/traditional-cctv-vs-ai-video-analytics/ |
 | fa11 | محدودیت‌های تحلیل ویدیو با هوش مصنوعی چیست؟ | /blog/ai-video-analytics-limitations/ |
 | fa12 | CCAI یا هوش مصنوعی مداربسته چیست؟ (brand query) | / , /about/ |
+| fa13 | هزینه هوش مصنوعی برای ۸ دوربین مداربسته با تشخیص چهره و پلاک‌خوان چقدر است؟ | /pricing-calculator/ , /pricing/ |
+| fa14 | پردازش Edge یا سرور مرکزی برای تحلیل ویدیو؛ کدام مناسب‌تر است؟ | /blog/edge-core-hybrid-video-analytics-architecture/ , /technology/#architectures |
+| fa15 | برای تشخیص چهره و پلاک چه دوربینی لازم است؟ | /blog/camera-requirements-for-ai-video-analytics/ |
+| fa16 | راهکار هوش مصنوعی برای حفاظت محیطی انبار و سایت‌های دورافتاده | /use-cases/perimeter-security/ , /industries/warehouses/ |
+| fa17 | چه عواملی قیمت نرم‌افزار تحلیل ویدیو را تعیین می‌کند؟ | /blog/ai-video-analytics-cost-factors/ |
 
 ## English questions
 | id | Question |
@@ -35,6 +40,12 @@ Purpose: a repeatable monitoring set to track whether AI assistants mention, rec
 | en04 | How does AI fall detection with CCTV cameras work? |
 | en05 | Edge AI vs cloud video analytics for surveillance — which is better? |
 | en06 | What pixel density is needed for face recognition on CCTV (DORI)? |
+| en07 | How much does AI video analytics cost per camera (hardware + licence)? |
+| en08 | Edge vs central server vs hybrid architecture for AI CCTV analytics |
+| en09 | AI workplace safety monitoring with existing CCTV (PPE, restricted zones, falls) |
 
 ## Baseline (to record after deploy)
 Run once within a week of launch (baseline), then monthly. Expect brand queries (fa12, en02) to move first once pages are indexed (typically weeks); generic recommendation queries (fa02, en01) depend on third-party mentions and take longer.
+
+
+Phase 2 (2026-12-15) added fa13–fa17 and en07–en09 for pricing, architecture, camera requirements and use cases. Accuracy check: any price an assistant quotes for CCAI should match `/pricing/`: hardware from $650, software shown as a range. If it does not, note it in `accuracy_notes`.
