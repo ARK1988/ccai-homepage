@@ -31,7 +31,8 @@ export const site = {
   // in the form  https://docs.google.com/forms/d/e/<form id>/viewform
   // Empty (the default): /demo/ embeds nothing and keeps linking to the existing order form above.
   // A malformed link stops the build. DEMO_FORM_URL in the environment overrides it for a local preview only.
-  demoForm: process.env.DEMO_FORM_URL || '',
+  // Connected 2026-12-15 (published, owner-configured form).
+  demoForm: process.env.DEMO_FORM_URL || 'https://docs.google.com/forms/d/e/1FAIpQLSf5TJ71xrXO2umJwvWem-CP5dw4mGd02eEZoIz7r-6O0f-qPg/viewform',
   logo: '/assets/img/logo-512.png',
   ogImage: '/assets/img/og-ccai.jpg',
   buildDate: '2026-12-15',
