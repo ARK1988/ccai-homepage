@@ -1,0 +1,47 @@
+# Facts the CCAI team must verify before / soon after launch
+
+Everything on the new site is derived from the original cc-ai.ir content or is general, technically accurate explanation. Where the original site was silent, the new site says "after feasibility review" rather than claiming a capability. Please confirm or correct each item; all facts live in `_src/content/site.mjs` (and the page files listed) so a fix is one edit + `npm run build`.
+
+## A. Business facts (high priority)
+| # | Item | Current site text | Where |
+|---|---|---|---|
+| A1 | **Package prices** — taken from the Oct 2025 site. Are they still current? A note "prices may change; ask for an up-to-date quote" was added. | 73–118 / 158–218 / from 345 million toman | `site.mjs → plans` |
+| A2 | Is processing hardware (server/GPU) included in the package price? | Not stated | pricing, technology |
+| A3 | Official email address (old commented-out code had `info@ccai.ir` — a different domain, not used). | None published | `site.mjs` |
+| A4 | Social profiles (LinkedIn/Instagram/Telegram channel) for `sameAs`. | None | `site.mjs → sameAs` |
+| A5 | Legal entity name / registration (for About page, schema `legalName`, trust). | Not stated | about |
+| A6 | Latin spelling of «نکسترا» innovation center (used as "Nextra" in llms.txt). | Nextra | `build.mjs` llms text |
+| A7 | Business hours. | Not stated | contact |
+| A8 | Relationship (if any) between CCAI and EdgeTech (edgetec.ai). The repo contains an unused EdgeTech logo; the site makes **no** claim. | None | — |
+| A9 | Real authors / technical contributors for articles (currently "تیم فنی CCAI"). | Team byline | `blog.mjs` |
+
+## B. Capabilities
+Status legend on the site: **core** (stated on original site) · **project** (stated as application, needs per-site tuning) · **feasibility** (not stated; offered only after review).
+
+| # | Capability | Status shown | Question |
+|---|---|---|---|
+| B1 | Fire & smoke detection | feasibility | Does CCAI actually have this? (It appeared only in an old draft menu.) |
+| B2 | People counting / queue length | feasibility | Same (old draft menu had «شمارش افراد/اشیاء خاص»). |
+| B3 | Vehicle counting | feasibility | Same. |
+| B4 | General anomaly detection | feasibility | Same. |
+| B5 | Object tracking («تعقیب سوژه‌های متحرک»), smart archive search, 3D interactive maps | not shown | Appeared only in the old draft menu — confirm before adding. |
+| B6 | PPE (helmet) detection | project | Is it production-ready? |
+| B7 | Theft / suspicious-behaviour scenarios | project | Which scenarios exist today? |
+| B8 | Defect detection, accident detection, traffic analysis | project | Delivered before? |
+| B9 | Iranian plate support (standard/free-zone/motorcycle plates?) | text says the model must be trained for the Iranian format | LPR page |
+| B10 | Analog cameras via DVR supported? | "compatibility checked before execution" | FAQ, technology |
+| B11 | Integration with barriers/gates, payroll/attendance software | "checked during feasibility" | LPR & corporate pages |
+| B12 | Where face galleries / events are stored; remote access mechanism | "on-site processing; storage defined per project" | face, privacy, FAQ |
+| B13 | Basic package = daily reporting only (no real-time alert)? | yes, as on the original site | pricing, FAQ |
+
+## C. Process
+| # | Item | Current site text |
+|---|---|---|
+| C1 | Demo/consultation process (4 steps: request → needs call → feasibility → proposal). | `/demo/` |
+| C2 | Is a demo free? | Not claimed |
+| C3 | The Google Form (`…viewform?usp=preview`) is still the right form for demo requests as well as orders? A dedicated demo form is recommended. | `site.mjs → orderForm` |
+
+## D. Legal
+- D1 Privacy policy (`/privacy/`) is a factual draft based on how the site works (no cookies/analytics, Google Forms, on-site video processing). Have it reviewed legally.
+- D2 Industry images are illustrative renders; the footer says so. Confirm none are customer footage.
+- D3 The demo videos (`/videos/*.mp4`): confirm CCAI has the right to publish them (some appear to show public crowds).
