@@ -103,7 +103,7 @@
               <li>بازه: ${fa(Math.round(r.software.lowFactor * 100))}٪ تا ${fa(Math.round(r.software.highFactor * 100))}٪ مقدار محاسبه‌شده</li>
             </ul></details></dd></div>
         <div><dt>د. برآورد اولیه پروژه</dt><dd><strong>${range(r.initial.low, r.initial.high)}</strong></dd></div>
-        <div><dt>هـ. پشتیبانی</dt><dd>${fa(P.support.includedMonths)} ماه اول: <strong>رایگان</strong><br>پس از آن: <strong>${range(r.support.low, r.support.high)}</strong> در سال<br><small>${fa(Math.round(r.support.rate * 100))}٪ برآورد اولیه پروژه (سخت‌افزار + لایسنس) در سال؛ غیرمرکب. دامنه نهایی تابع قرارداد است.</small></dd></div>
+        <div><dt>هـ. پشتیبانی</dt><dd>${fa(P.support.includedMonths)} ماه اول: <strong>رایگان</strong><br>پس از آن: <strong>${range(r.support.low, r.support.high)}</strong> در سال<br><small>${fa(Math.round(r.support.rate * 100))}٪ برآورد اولیه پروژه (سخت‌افزار + لایسنس) در سال؛ غیرمرکب.${P.approval && P.approval.support !== 'owner-approved' ? ' ' + P.supportProposedFa.note : ''} دامنه نهایی تابع قرارداد است.</small></dd></div>
       </dl>
       ${r.notes.length ? `<ul class="res-notes">${r.notes.map((n) => `<li>${NOTES[n]}</li>`).join('')}</ul>` : ''}
       <p class="res-assume">فرض: دوربین‌ها در یک محل‌اند و تصویرشان از طریق شبکه در دسترس است. هزینه دوربین، کابل‌کشی، مالیات، سفر و یکپارچه‌سازی با سامانه‌های دیگر در این برآورد نیست.</p>
@@ -124,7 +124,7 @@
       lines.push(`سخت‌افزار: ${r.hardware.lines.map((l) => `${l.count}x ${l.name}${l.optional ? ' (اختیاری)' : ''}`).join(' + ')} = ${money(r.hardware.low)}${r.hardware.high !== r.hardware.low ? ` تا ${money(r.hardware.high)}` : ''}`);
       lines.push(`لایسنس نرم‌افزار: ${money(r.software.low)} تا ${money(r.software.high)}`);
       lines.push(`برآورد اولیه پروژه: ${money(r.initial.low)} تا ${money(r.initial.high)}`);
-      lines.push(`پشتیبانی سالانه پس از ${P.support.includedMonths} ماه: ${money(r.support.low)} تا ${money(r.support.high)}`);
+      lines.push(`پشتیبانی سالانه پس از ${P.support.includedMonths} ماه: ${money(r.support.low)} تا ${money(r.support.high)}${P.approval && P.approval.support !== 'owner-approved' ? ` (نرخ ${P.supportProposedFa.short})` : ''}`);
     } else if (r.status === 'quote') lines.push('بیش از ۴۸ کانال: نیازمند ارزیابی فنی اختصاصی');
     const proj = $('#project').value.trim();
     if (proj) lines.push(`توضیح پروژه: ${proj}`);

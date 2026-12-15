@@ -16,6 +16,8 @@
 export const pricing = {
   version: '2026-12-15',
   approval: { hardware: 'owner-provided', software: 'proposed', support: 'proposed' },
+  // While approval.support is not 'owner-approved', every public mention of the support rate is labelled as proposed.
+  supportProposedFa: { short: 'پیشنهادی', note: 'این نرخ پیشنهادی است و پس از تأیید نهایی، در پیشنهاد قیمت قطعی می‌شود.' },
   currency: 'USD',
   minChannels: 1,
   maxChannels: 48, // above this the calculator asks for a custom technical assessment

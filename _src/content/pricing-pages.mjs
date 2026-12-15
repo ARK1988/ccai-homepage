@@ -47,7 +47,7 @@ const featureTable = () => {
   <tbody>
     <tr class="group-row"><th scope="rowgroup" colspan="${cols.length + 2}">خدمات و امکانات سامانه</th></tr>
     ${P.included.map((f) => `<tr><th scope="row">${f}</th>${cols.map(() => '<td>✓</td>').join('')}<td>در همه پیکربندی‌ها</td></tr>`).join('')}
-    <tr><th scope="row">پشتیبانی پس از ۶ ماه اول</th>${cols.map(() => `<td>${pct(P.support.annualRate)} سالانه</td>`).join('')}<td>اختیاری</td></tr>
+    <tr><th scope="row">پشتیبانی پس از ۶ ماه اول</th>${cols.map(() => `<td>${pct(P.support.annualRate)} سالانه${P.approval.support === 'owner-approved' ? '' : ` (${P.supportProposedFa.short})`}</td>`).join('')}<td>اختیاری</td></tr>
     ${P.categories.map((c) => `<tr class="group-row"><th scope="rowgroup" colspan="${cols.length + 2}">${c.fa}</th></tr>
     ${P.events.filter((e) => e.cat === c.id).map((e) => `<tr><th scope="row">${evLink(e)}</th>${cols.map(() => '<td>✓</td>').join('')}<td>${badge(e.status)}</td></tr>`).join('')}`).join('')}
   </tbody>
@@ -85,7 +85,7 @@ export const pricingFaq = [
   ['یک واحد Edge چند دوربین را پردازش می‌کند؟', `${edgeTiers.map((h) => `${h.name} ${h.minChannels === 1 ? `تا ${fa(h.maxChannels)}` : `${fa(h.minChannels)} تا ${fa(h.maxChannels)}`} کانال`).join('، ')}. برای بیش از ${fa(maxEdge.maxChannels)} کانال، چند واحد Edge به کار می‌رود و هیچ واحدی بیش از ظرفیت خودش بار نمی‌گیرد.`],
   ['چه زمانی سرور Core لازم است؟', `وقتی تصاویر دوربین‌ها از قبل در یک اتاق سرور یا مرکز کنترل جمع می‌شوند، یا وقتی پردازش و پایش متمرکز برای چند ساختمان لازم است. Core برای هر پروژه‌ای لازم نیست؛ برای پروژه‌های کوچک، Edge معمولاً اقتصادی‌تر است. ظرفیت مرجع Core تا ${fa(core.maxChannels)} کانال است.`],
   ['چه عواملی هزینه تحلیل ویدیو با هوش مصنوعی را تعیین می‌کند؟', 'تعداد کانال‌های دوربین، تعداد و پیچیدگی رخدادها، معماری (Edge، Core یا ترکیبی)، نیاز به جمع‌آوری داده برای رخدادهای پروژه‌محور، یکپارچه‌سازی با سامانه‌های دیگر و شرایط نصب. <a href="/blog/ai-video-analytics-cost-factors/">راهنمای عوامل هزینه</a>'],
-  ['آیا پشتیبانی اولیه در قیمت گنجانده شده است؟', `بله. ${fa(P.support.includedMonths)} ماه اول پشتیبانی پس از استقرار در برآورد اولیه گنجانده شده است. پس از آن، پشتیبانی و نگهداری سالانه برابر ${pct(P.support.annualRate)} ارزش اولیه پروژه (سخت‌افزار و لایسنس نرم‌افزار) برآورد می‌شود. دامنه نهایی پشتیبانی تابع قرارداد است.`],
+  ['آیا پشتیبانی اولیه در قیمت گنجانده شده است؟', `بله. ${fa(P.support.includedMonths)} ماه اول پشتیبانی پس از استقرار در برآورد اولیه گنجانده شده است. پس از آن، پشتیبانی و نگهداری سالانه برابر ${pct(P.support.annualRate)} ارزش اولیه پروژه (سخت‌افزار و لایسنس نرم‌افزار) برآورد می‌شود.${P.approval.support === 'owner-approved' ? '' : ` ${P.supportProposedFa.note}`} دامنه نهایی پشتیبانی تابع قرارداد است.`],
   ['آیا چند رخداد می‌تواند هم‌زمان روی یک دوربین فعال باشد؟', 'بله؛ می‌توانید چند رخداد را برای پروژه انتخاب کنید. هر رخداد بار پردازشی اضافه می‌کند و ترکیب نهایی رخدادها در هر دوربین، در ارزیابی فنی از نظر ظرفیت سخت‌افزار تأیید می‌شود.'],
   ['آیا CCAI با دوربین‌های مداربسته موجود کار می‌کند؟', 'بله. CCAI به دوربین‌ها و ضبط‌کننده‌های (NVR/DVR) برندهای مختلف متصل می‌شود. کیفیت و جانمایی هر دوربین برای قابلیت موردنظر بررسی می‌شود؛ برای برخی قابلیت‌ها مانند پلاک‌خوانی یا شناسایی چهره ممکن است جابه‌جایی یا دوربین تکمیلی لازم باشد. <a href="/blog/camera-requirements-for-ai-video-analytics/">الزامات دوربین</a>'],
   ['برای بیش از ۴۸ دوربین چه باید کرد؟', `برآورد خودکار تا ${fa(P.maxChannels)} کانال انجام می‌شود. برای پروژه‌های بزرگ‌تر، طراحی سخت‌افزار و قیمت در ارزیابی فنی اختصاصی تعیین می‌شود. از طریق <a href="/demo/">درخواست ارزیابی</a> یا تماس با ${site.phoneDisplay} اقدام کنید.`],
@@ -103,13 +103,13 @@ const pricingPage = {
 <section class="section">
   <div class="container">
     <div class="answer-box" style="max-width:900px"><span class="label">قیمت در یک نگاه</span>
-      <p>سخت‌افزار Edge از ${usd(hw('edge-s').price)} (تا ${fa(hw('edge-s').maxChannels)} دوربین) و سرور Core ${usd(core.price)} (تا ${fa(core.maxChannels)} دوربین). لایسنس نرم‌افزار دائمی است و با تعداد دوربین‌ها و پیچیدگی رخدادهای انتخابی تغییر می‌کند. ${fa(P.support.includedMonths)} ماه اول پشتیبانی رایگان است و پس از آن، پشتیبانی سالانه ${pct(P.support.annualRate)} ارزش اولیه پروژه است. برای برآورد پروژه خودتان از <a href="/pricing-calculator/">محاسبه‌گر</a> استفاده کنید.</p></div>
+      <p>سخت‌افزار Edge از ${usd(hw('edge-s').price)} (تا ${fa(hw('edge-s').maxChannels)} دوربین) و سرور Core ${usd(core.price)} (تا ${fa(core.maxChannels)} دوربین). لایسنس نرم‌افزار دائمی است و با تعداد دوربین‌ها و پیچیدگی رخدادهای انتخابی تغییر می‌کند. ${fa(P.support.includedMonths)} ماه اول پشتیبانی رایگان است و پس از آن، پشتیبانی سالانه ${pct(P.support.annualRate)} ارزش اولیه پروژه است${P.approval.support === 'owner-approved' ? '' : ` (${P.supportProposedFa.short})`}. برای برآورد پروژه خودتان از <a href="/pricing-calculator/">محاسبه‌گر</a> استفاده کنید.</p></div>
     <h2 style="font-size:1.35rem;margin-top:8px">اجزای قیمت هر پروژه</h2>
     <ol class="steps reveal" aria-label="اجزای قیمت پروژه">
       <li><h3>سخت‌افزار</h3><p>واحدهای Edge یا سرور Core، متناسب با تعداد دوربین‌ها و معماری.</p></li>
       <li><h3>لایسنس نرم‌افزار</h3><p>دائمی؛ بر اساس تعداد کانال، رخدادها و پیچیدگی آن‌ها.</p></li>
       <li><h3>برآورد اولیه پروژه</h3><p>جمع سخت‌افزار و لایسنس، به‌صورت بازه قیمت.</p></li>
-      <li><h3>پشتیبانی سالانه</h3><p>${fa(P.support.includedMonths)} ماه اول رایگان؛ سپس ${pct(P.support.annualRate)} ارزش اولیه در سال.</p></li>
+      <li><h3>پشتیبانی سالانه</h3><p>${fa(P.support.includedMonths)} ماه اول رایگان؛ سپس ${pct(P.support.annualRate)} ارزش اولیه در سال${P.approval.support === 'owner-approved' ? '' : ` (${P.supportProposedFa.short})`}.</p></li>
     </ol>
   </div>
 </section>
@@ -157,7 +157,7 @@ const pricingPage = {
     <h2>پشتیبانی و نگهداری</h2>
     <ul>
       <li><strong>${fa(P.support.includedMonths)} ماه اول پس از استقرار:</strong> در برآورد اولیه گنجانده شده است.</li>
-      <li><strong>پس از آن:</strong> پشتیبانی و نگهداری سالانه برابر ${pct(P.support.annualRate)} ارزش اولیه پروژه (سخت‌افزار + لایسنس نرم‌افزار) در سال؛ مرکب نیست و هر سال روی همان مبنا محاسبه می‌شود.</li>
+      <li><strong>پس از آن:</strong> پشتیبانی و نگهداری سالانه برابر ${pct(P.support.annualRate)} ارزش اولیه پروژه (سخت‌افزار + لایسنس نرم‌افزار) در سال؛ مرکب نیست و هر سال روی همان مبنا محاسبه می‌شود.${P.approval.support === 'owner-approved' ? '' : ` ${P.supportProposedFa.note}`}</li>
       <li>سامانه‌های هوش مصنوعی به پایش و به‌روزرسانی مدل‌ها نیاز دارند، چون نور، فصل و چیدمان محیط تغییر می‌کند. دامنه نهایی پشتیبانی تابع قرارداد است.</li>
     </ul>
   </div>
@@ -292,7 +292,7 @@ const calcPage = {
       <li><strong>سخت‌افزار:</strong> از تعداد دوربین‌ها و معماری. ${edgeTiers.map((h) => `<bdi>${h.name}</bdi> ${usd(h.price)}`).join('، ')} و <bdi>Core</bdi> ${usd(core.price)}. جزئیات در <a href="/pricing/#architectures">قواعد تعیین سخت‌افزار</a>.</li>
       <li><strong>لایسنس نرم‌افزار:</strong> هزینه پایه هر کانال به‌علاوه رخدادهای انتخابی بر اساس پیچیدگی، با تخفیف حجمی پلکانی و ضریب معماری. نتیجه به‌صورت بازه: کف ${pct(P.range.low)} و سقف ${pct(P.range.high)} مقدار محاسبه‌شده؛ با رخدادهای پروژه‌محور یا نیازمند امکان‌سنجی، سقف ${pct(P.range.high + P.range.uncertaintyHighAdd)}. حداقل لایسنس هر پروژه ${usd(P.software.projectMinimum)}.</li>
       <li><strong>برآورد اولیه پروژه:</strong> سخت‌افزار + لایسنس نرم‌افزار.</li>
-      <li><strong>پشتیبانی سالانه:</strong> ${fa(P.support.includedMonths)} ماه اول رایگان؛ سپس ${pct(P.support.annualRate)} برآورد اولیه پروژه در سال (غیرمرکب).</li>
+      <li><strong>پشتیبانی سالانه:</strong> ${fa(P.support.includedMonths)} ماه اول رایگان؛ سپس ${pct(P.support.annualRate)} برآورد اولیه پروژه در سال (غیرمرکب${P.approval.support === 'owner-approved' ? '' : `؛ نرخ ${P.supportProposedFa.short}`}).</li>
     </ol>
     <h3>نمونه برآوردها</h3>
     ${exampleTable()}
