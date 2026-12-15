@@ -92,11 +92,10 @@ function capPage({ slug, title, description, lead, media, content, faq, relatedI
       ${relatedList('کاربرد در صنایع', relatedInd.map((s) => { const i = industries.find((x) => x.slug === s); return [i.name, i.page ? `/industries/${s}/` : `/industries/#${s}`]; }))}
       ${relatedList('قابلیت‌های مرتبط', relatedCap.map((s) => { const x = capBySlug(s); return [x.name, capHref(x)]; }))}
       <div class="card"><h2>هزینه پروژه‌تان چقدر است؟</h2><p>تعداد دوربین، معماری و رخدادها را انتخاب کنید و برآورد اولیه دلاری بگیرید.</p><a class="btn btn-dark" href="/pricing-calculator/">محاسبه برآورد</a></div>
-      <div class="card"><h2>روی ویدئوی خودتان آزمایش کنید</h2><p>مسئله و یک ویدئوی نمونه بفرستید تا امکان‌پذیری اجرای پایلوت (PoC) بررسی شود.</p><a class="btn btn-outline" href="/request-a-poc/?cap=${c.slug}">درخواست PoC</a></div>
     </aside>
   </div>
 </section>
-${cta({ title: c.status === 'core' ? undefined : 'این قابلیت برای پروژه شما امکان‌پذیر است؟', text: c.status === 'core' ? undefined : 'تصاویر نمونه دوربین‌ها و شرح نیازتان را بفرستید تا امکان‌پذیری، الزامات و برآورد هزینه بررسی شود.', primary: c.status === 'core' ? ['درخواست دمو و مشاوره', '/demo/'] : ['درخواست PoC با ویدئوی خودتان', `/request-a-poc/?cap=${c.slug}`], secondary: ['برآورد هزینه پروژه', '/pricing-calculator/'] })}`;
+${cta({ title: c.status === 'core' ? undefined : 'این قابلیت برای پروژه شما امکان‌پذیر است؟', text: c.status === 'core' ? undefined : 'تصاویر نمونه دوربین‌ها و شرح نیازتان را بفرستید تا امکان‌پذیری، الزامات و برآورد هزینه بررسی شود.', primary: [c.status === 'core' ? 'درخواست دمو و مشاوره' : 'درخواست امکان‌سنجی', '/demo/'], secondary: ['برآورد هزینه پروژه', '/pricing-calculator/'] })}`;
   return {
     path, type: 'capability', title, description, body,
     breadcrumbs: [['قابلیت‌ها', '/capabilities/'], [c.name, path]],
@@ -485,7 +484,7 @@ const hubBody = `
     </table></div>
   </div>
 </section>
-${cta({ title: 'قابلیت موردنیازتان را در این فهرست نمی‌بینید؟', text: 'سامانه CCAI توسعه‌پذیر است. نیاز خود را شرح دهید تا امکان‌پذیری آن روی تصاویر محیط شما بررسی شود.', primary: ['درخواست PoC با ویدئوی خودتان', '/request-a-poc/'], secondary: ['درخواست مشاوره فنی', '/demo/'] })}`;
+${cta({ title: 'قابلیت موردنیازتان را در این فهرست نمی‌بینید؟', text: 'سامانه CCAI توسعه‌پذیر است. نیاز خود را شرح دهید تا امکان‌پذیری آن روی تصاویر محیط شما بررسی شود.', primary: ['درخواست مشاوره فنی', '/demo/'] })}`;
 
 pages.unshift({
   path: '/capabilities/', type: 'page',

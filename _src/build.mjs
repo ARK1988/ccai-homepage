@@ -13,10 +13,9 @@ import companyPages from './content/company.mjs';
 import blogPages, { articles } from './content/blog.mjs';
 import useCasePages from './content/use-cases.mjs';
 import pricingPages from './content/pricing-pages.mjs';
-import pocPages from './content/poc-page.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const pages = [home, ...capabilityPages, ...useCasePages, ...industryPages, ...pricingPages, ...pocPages, ...companyPages, ...blogPages];
+const pages = [home, ...capabilityPages, ...useCasePages, ...industryPages, ...pricingPages, ...companyPages, ...blogPages];
 
 // ---------- JSON-LD ----------
 const ORG_ID = `${site.url}/#organization`;
@@ -256,7 +255,6 @@ Key facts (as published on cc-ai.ir):
 - Industries: office buildings and access control, retail, construction, manufacturing, transportation/parking, healthcare, warehousing and logistics, oil/gas/petrochemical, energy and critical infrastructure.
 - Deployment architectures: Edge (processing on site next to the cameras), Core (central processing server) or Hybrid. Connects to existing cameras and NVR/DVR recorders (RTSP/ONVIF). Video is analysed on the customer's premises.
 - Pricing (USD): processing hardware — ${pricing.hardware.map((h) => `${h.name} ${h.kind === 'core' ? 'central server, up to ' : h.minChannels === 1 ? 'up to ' : `${h.minChannels}–`}${h.maxChannels} camera channels: $${h.price.toLocaleString('en-US')}`).join('; ')}. Software is a perpetual licence priced per camera channel by the number and computational complexity of the selected events and the architecture, with graduated volume discounts; estimates are given as a range. First ${pricing.support.includedMonths} months of support included; afterwards annual support is estimated at ${Math.round(pricing.support.annualRate * 100)}% of the initial project value. Online estimator: ${site.url}/pricing-calculator/ (indicative estimates, not quotations).
-- Proof of Concept (PoC) requests: ${site.url}/request-a-poc/ — visitors describe a visual challenge and may share a representative video or secure link; every request is reviewed for technical feasibility, and PoC scope, timeline and commercial terms are agreed individually (a request does not guarantee a PoC, and a PoC does not guarantee production performance).
 - Team active since 1397 SH (2018/2019); based at the Nextra (نکسترا) innovation center, University of Tehran Technical Campus (old Mechanical Engineering faculty), North Kargar St., Tehran, Iran. Phone/Telegram: +98 933 526 2523.
 
 ${group('Main pages', indexable.filter((p) => ['home', 'page'].includes(p.type)))}

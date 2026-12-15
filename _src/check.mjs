@@ -63,11 +63,6 @@ for (const f of files) {
   }
   policy(f, html, 'page source');
   if (html.includes('%ENGINE_VER%')) err(f, 'unreplaced %ENGINE_VER% placeholder');
-  // PoC form endpoint: empty (submission off) or on the site's own domain. Never a local test URL.
-  for (const m of html.matchAll(/data-endpoint="([^"]*)"/g)) {
-    const ep = m[1];
-    if (ep && !/^https:\/\/(www\.)?cc-ai\.ir\/api\//.test(ep) && !ep.startsWith('/api/')) err(f, `PoC endpoint must be empty or on cc-ai.ir (got ${ep}); local test builds must not be committed`);
-  }
   // FAQPage only where the same questions are visible on the page
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     let g; try { g = JSON.parse(m[1])['@graph'] || []; } catch { continue; }

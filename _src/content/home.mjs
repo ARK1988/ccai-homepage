@@ -24,7 +24,6 @@ const body = `
         <a class="btn btn-primary" href="/demo/">درخواست دمو و مشاوره ${icon('arrow')}</a>
         <a class="btn btn-ghost" href="/capabilities/">مشاهده قابلیت‌ها</a>
       </div>
-      <p class="hero-poc"><a href="/request-a-poc/">چالش تصویری مشخصی دارید؟ درخواست اجرای پایلوت (PoC) با ویدئوی خودتان ${icon('arrow')}</a></p>
       <ul class="hero-points">
         <li>${icon('lock')} پردازش در محل، بدون ارسال ویدیو به ابر</li>
         <li>${icon('plug')} سازگار با دوربین‌ها و NVR موجود</li>

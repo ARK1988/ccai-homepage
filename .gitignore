@@ -1,7 +1,3 @@
 node_modules/
 .lighthouse/
 *.log
-
-# Cloudflare Worker local state and secrets
-.wrangler/
-.dev.vars
