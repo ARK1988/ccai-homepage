@@ -1,18 +1,19 @@
 // Arithmetic tests for the project estimator. Run: npm test
 import assert from 'node:assert/strict';
-import { pricing as cfg } from './content/pricing.mjs';
+import { pricing as cfg, publicPricing, hardwarePolicy } from './content/pricing.mjs';
 import { estimate, edgeUnits, effectiveChannels, perChannelRate } from '../assets/js/estimate.js';
 
 let passed = 0;
 const t = (name, fn) => { try { fn(); passed++; console.log('  ok  ' + name); } catch (e) { console.error('  FAIL ' + name + '\n       ' + e.message); process.exitCode = 1; } };
 const units = (r) => r.hardware.lines.filter((l) => !l.optional).map((l) => `${l.count}x${l.name}`).join(' + ');
+const S = 999, M = 1299, L = 1749; // proposed reference prices (see _docs/INDUSTRIAL-HARDWARE-REFERENCE.md)
 const BASIC = ['intrusion-detection'];
 
 console.log('Hardware — Edge');
 for (const [n, exp, cost] of [
-  [1, '1xEdge S', 650], [4, '1xEdge S', 650], [5, '1xEdge M', 1800], [8, '1xEdge M', 1800],
-  [9, '1xEdge L', 3500], [16, '1xEdge L', 3500], [17, '1xEdge L + 1xEdge S', 4150],
-  [24, '1xEdge L + 1xEdge M', 5300], [32, '2xEdge L', 7000], [33, '2xEdge L + 1xEdge S', 7650], [48, '3xEdge L', 10500],
+  [1, '1xEdge S', S], [4, '1xEdge S', S], [5, '1xEdge M', M], [8, '1xEdge M', M],
+  [9, '1xEdge L', L], [16, '1xEdge L', L], [17, '1xEdge L + 1xEdge S', L + S],
+  [24, '1xEdge L + 1xEdge M', L + M], [32, '2xEdge L', 2 * L], [33, '2xEdge L + 1xEdge S', 2 * L + S], [48, '3xEdge L', 3 * L],
 ]) t(`Edge ${n} cameras -> ${exp} = $${cost}`, () => {
   const r = estimate({ channels: n, architecture: 'edge', events: BASIC }, cfg);
   assert.equal(r.status, 'ok'); assert.equal(units(r), exp); assert.equal(r.hardware.low, cost); assert.equal(r.hardware.high, cost);
@@ -26,25 +27,44 @@ t('No edge unit ever exceeds its capacity (1..48)', () => {
   }
 });
 
-console.log('Hardware — Core');
-for (const n of [1, 16, 30, 48]) t(`Core ${n} cameras -> 1xCore = $7,500`, () => {
+console.log('Hardware — Core (project-dependent: listed, never priced)');
+for (const n of [1, 16, 30, 48]) t(`Core ${n} cameras -> 1xCore, no hardware number, totals exclude Core`, () => {
   const r = estimate({ channels: n, architecture: 'core', events: BASIC }, cfg);
-  assert.equal(units(r), '1xCore'); assert.equal(r.hardware.low, 7500); assert.equal(r.hardware.high, 7500);
+  assert.equal(units(r), '1xCore'); assert.equal(r.hardware.low, 0); assert.equal(r.hardware.high, 0);
+  assert.ok(r.hardware.projectBased); assert.ok(r.initial.excludesProjectHardware); assert.ok(r.notes.includes('core-project'));
+  assert.equal(r.hardware.lines[0].total, null); assert.equal(r.initial.low, r.software.low); assert.equal(r.initial.high, r.software.high);
   assert.equal(r.notes.includes('core-small'), n <= 16);
 });
 
 console.log('Hardware — Hybrid');
-t('Hybrid 20 cams, 12 at edge + 8 central -> Edge L + Core', () => {
+t('Hybrid 20 cams, 12 at edge + 8 central -> Edge L + Core (Core unpriced)', () => {
   const r = estimate({ channels: 20, architecture: 'hybrid', edgeChannels: 12, events: BASIC }, cfg);
-  assert.equal(units(r), '1xEdge L + 1xCore'); assert.equal(r.hardware.low, 11000); assert.equal(r.hardware.high, 11000);
+  assert.equal(units(r), '1xEdge L + 1xCore'); assert.equal(r.hardware.low, L); assert.equal(r.hardware.high, L);
+  assert.ok(r.initial.excludesProjectHardware); assert.ok(r.notes.includes('core-project'));
 });
-t('Hybrid 10 cams all at edge -> Edge L, Core optional (range)', () => {
+t('Hybrid 10 cams all at edge -> Edge L, optional Core not priced, no invented range', () => {
   const r = estimate({ channels: 10, architecture: 'hybrid', edgeChannels: 10, events: BASIC }, cfg);
-  assert.equal(units(r), '1xEdge L'); assert.equal(r.hardware.low, 3500); assert.equal(r.hardware.high, 11000); assert.ok(r.hardware.coreOptional);
+  assert.equal(units(r), '1xEdge L'); assert.equal(r.hardware.low, L); assert.equal(r.hardware.high, L); assert.ok(r.hardware.coreOptional);
+  assert.ok(r.notes.includes('core-optional-project'));
 });
 t('Hybrid 40 cams, 20 at edge -> Edge L + Edge S + Core', () => {
   const r = estimate({ channels: 40, architecture: 'hybrid', edgeChannels: 20, events: BASIC }, cfg);
-  assert.equal(units(r), '1xEdge L + 1xEdge S + 1xCore'); assert.equal(r.hardware.low, 3500 + 650 + 7500);
+  assert.equal(units(r), '1xEdge L + 1xEdge S + 1xCore'); assert.equal(r.hardware.low, L + S);
+});
+t('Configurable: a Core with an approved price is priced again (range when optional)', () => {
+  const c2 = { ...cfg, hardware: cfg.hardware.map((h) => h.kind === 'core' ? { ...h, price: 5000 } : h) };
+  const a = estimate({ channels: 20, architecture: 'hybrid', edgeChannels: 12, events: BASIC }, c2);
+  assert.equal(a.hardware.low, L + 5000); assert.ok(!a.initial.excludesProjectHardware);
+  const b = estimate({ channels: 10, architecture: 'hybrid', edgeChannels: 10, events: BASIC }, c2);
+  assert.equal(b.hardware.low, L); assert.equal(b.hardware.high, L + 5000);
+  const c = estimate({ channels: 30, architecture: 'core', events: BASIC }, c2);
+  assert.equal(c.hardware.low, 5000); assert.ok(!c.notes.includes('core-project'));
+});
+t('Advanced events flag engineering review without changing the hardware price', () => {
+  const a = estimate({ channels: 8, architecture: 'edge', events: ['object-detection'] }, cfg);
+  const b = estimate({ channels: 8, architecture: 'edge', events: ['face-recognition'] }, cfg);
+  assert.ok(!a.notes.includes('advanced-load')); assert.ok(b.notes.includes('advanced-load'));
+  assert.equal(a.hardware.low, b.hardware.low);
 });
 t('Hybrid licence carries the 1.1 architecture factor', () => {
   const a = estimate({ channels: 12, architecture: 'edge', events: BASIC }, cfg);
@@ -87,7 +107,7 @@ t('Worked example: 8 cams Edge, face+LPR+intrusion -> low $2,270 / high $3,020',
   const r = estimate({ channels: 8, architecture: 'edge', events: ['face-recognition', 'license-plate-recognition', 'intrusion-detection'] }, cfg);
   // mid = 315 * 8 * 1.0 = 2520; low = 2268 -> 2270; high = 3024 -> 3020 (all core events: no uncertainty add)
   assert.equal(r.software.low, 2270); assert.equal(r.software.high, 3020);
-  assert.equal(r.initial.low, 1800 + 2270); assert.equal(r.initial.high, 1800 + 3020);
+  assert.equal(r.initial.low, M + 2270); assert.equal(r.initial.high, M + 3020);
 });
 t('Uncertain (project/feasibility) event widens only the high end (+15 points)', () => {
   const r = estimate({ channels: 8, architecture: 'edge', events: ['ppe-detection'] }, cfg);
@@ -104,8 +124,8 @@ console.log('Support');
 t('Support = 12% of initial (hardware + software), low and high, not compounded', () => {
   const r = estimate({ channels: 8, architecture: 'edge', events: ['face-recognition', 'license-plate-recognition', 'intrusion-detection'] }, cfg);
   assert.equal(r.support.rate, 0.12); assert.equal(r.support.includedMonths, 6);
-  assert.equal(r.support.low, Math.round(4070 * 0.12 / 10) * 10); // 488.4 -> 490
-  assert.equal(r.support.high, Math.round(4820 * 0.12 / 10) * 10); // 578.4 -> 580
+  assert.equal(r.support.low, Math.round((M + 2270) * 0.12 / 10) * 10); // 3569 -> 428.3 -> 430
+  assert.equal(r.support.high, Math.round((M + 3020) * 0.12 / 10) * 10); // 4319 -> 518.3 -> 520
 });
 
 console.log('Validation');
@@ -136,7 +156,53 @@ t('Every event has a known category, complexity and status', () => {
 t('Hardware tiers are contiguous 1-4, 5-8, 9-16 and Core up to 48', () => {
   const [s, m, l, c] = cfg.hardware;
   assert.deepEqual([s.minChannels, s.maxChannels, m.minChannels, m.maxChannels, l.minChannels, l.maxChannels, c.maxChannels], [1, 4, 5, 8, 9, 16, 48]);
-  assert.deepEqual(cfg.hardware.map((h) => h.price), [650, 1800, 3500, 7500]);
+  assert.deepEqual(cfg.hardware.map((h) => h.price), [S, M, L, null]);
+});
+t('No hidden markup: markup unset, every price equals its reference cost, basis labelled "reference"', () => {
+  assert.equal(hardwarePolicy.markup, null); assert.equal(hardwarePolicy.markupStatus, 'awaiting-owner-approval');
+  for (const h of cfg.hardware) assert.equal(h.price, h.referenceCost, h.id);
+  assert.equal(cfg.hardwarePriceBasis, 'reference');
+});
+t('Every tier carries traceability metadata (source, date, statuses, previous price)', () => {
+  for (const h of cfg.hardware) {
+    const i = h.internal; assert.ok(i, h.id);
+    for (const k of ['verifiedOn', 'pricingStatus', 'ownerApproval', 'engineeringValidation', 'previousPrice']) assert.ok(i[k] !== undefined, `${h.id}.${k}`);
+    if (h.kind === 'edge') { assert.match(i.sourceRef, /^HW-REF-\d\d$/); assert.equal(h.capacity, 'engineering-estimate'); }
+  }
+});
+t('publicPricing() strips internal data, reference costs and markup', () => {
+  const pub = JSON.stringify(publicPricing());
+  for (const k of ['"internal"', '"referenceCost"', '"markup"', 'HW-REF', 'previousPrice', 'sourceRef']) assert.ok(!pub.includes(k), k);
+  assert.ok(!/nvidia|jetson|orin|seeed|recomputer|reserver|rockchip|rk35\d\d|hailo|raspberry/i.test(pub));
+  assert.deepEqual(publicPricing().hardware.map((h) => h.price), [S, M, L, null]);
+});
+
+console.log('Scenario sweep');
+const COMBOS = [['intrusion-detection'], ['face-recognition', 'license-plate-recognition'], ['ppe-detection', 'fire-smoke-detection', 'object-detection', 'pose-estimation'], cfg.events.map((e) => e.id)];
+t('1-48 cameras x 3 architectures x 4 event sets: consistent, hardware separate from licence', () => {
+  let k = 0;
+  for (let n = 1; n <= 48; n++) for (const arch of ['edge', 'core', 'hybrid']) for (const ev of COMBOS) {
+    const r = estimate({ channels: n, architecture: arch, edgeChannels: Math.ceil(n / 2), events: ev }, cfg);
+    assert.equal(r.status, 'ok', `${n} ${arch}`);
+    assert.ok(r.hardware.low <= r.hardware.high && r.software.low <= r.software.high);
+    assert.equal(r.initial.low, r.hardware.low + r.software.low); assert.equal(r.initial.high, r.hardware.high + r.software.high);
+    for (const l of r.hardware.lines.filter((x) => x.kind === 'edge')) assert.ok(l.capacity >= 1 && l.total === l.unitPrice * l.count);
+    assert.equal(r.initial.excludesProjectHardware, arch !== 'edge');
+    k++;
+  }
+  assert.equal(k, 48 * 3 * 4);
+});
+t('Licence does not depend on hardware: same channels/events give the same licence on Edge and Core', () => {
+  for (const n of [3, 12, 40]) {
+    const a = estimate({ channels: n, architecture: 'edge', events: COMBOS[1] }, cfg), b = estimate({ channels: n, architecture: 'core', events: COMBOS[1] }, cfg);
+    assert.equal(a.software.low, b.software.low); assert.equal(a.software.high, b.software.high);
+  }
+});
+t('Every event stays selectable for every architecture and camera count', () => {
+  for (const arch of ['edge', 'core', 'hybrid']) for (const n of [1, 16, 48]) {
+    const r = estimate({ channels: n, architecture: arch, edgeChannels: 1, events: cfg.events.map((e) => e.id) }, cfg);
+    assert.equal(r.input.events.length, cfg.events.length);
+  }
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

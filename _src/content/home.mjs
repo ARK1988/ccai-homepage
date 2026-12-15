@@ -204,7 +204,8 @@ const body = `
       <h2>قیمت شفاف: سخت‌افزار، لایسنس و پشتیبانی</h2>
       <p>سخت‌افزار پردازشی متناسب با تعداد دوربین‌ها و لایسنس دائمی نرم‌افزار بر اساس تعداد کانال و رخدادها. ${PR.support.includedMonths === 6 ? '۶' : PR.support.includedMonths} ماه اول پشتیبانی رایگان است.</p>
     </div>
-    <div class="grid grid-4">${PR.hardware.map((h) => `<div class="card plan reveal"><h3><bdi>${h.name}</bdi></h3><p class="cams">${h.kind === 'core' ? 'سرور مرکزی، تا ' + h.maxChannels.toLocaleString('fa-IR') : h.minChannels === 1 ? 'تا ' + h.maxChannels.toLocaleString('fa-IR') : h.minChannels.toLocaleString('fa-IR') + ' تا ' + h.maxChannels.toLocaleString('fa-IR')} دوربین</p><p class="price"><bdi class="usd">$${h.price.toLocaleString('en-US')}</bdi> <small>سخت‌افزار</small></p><p class="note">${h.fa}</p></div>`).join('')}</div>
+    <div class="grid grid-4">${PR.hardware.map((h) => `<div class="card plan reveal"><h3><bdi>${h.name}</bdi></h3><p class="cams">${h.kind === 'core' ? (typeof h.price === 'number' ? 'سرور مرکزی، تا ' + h.maxChannels.toLocaleString('fa-IR') + ' دوربین' : 'پردازش متمرکز') : (h.minChannels === 1 ? 'تا ' + h.maxChannels.toLocaleString('fa-IR') : h.minChannels.toLocaleString('fa-IR') + ' تا ' + h.maxChannels.toLocaleString('fa-IR')) + ' دوربین'}</p><p class="price">${typeof h.price === 'number' ? `<bdi class="usd">$${h.price.toLocaleString('en-US')}</bdi> <small>${PR.hardwarePriceBasis === 'reference' ? 'قیمت مرجع سخت‌افزار' : 'سخت‌افزار'}</small>` : `<small>${PR.hardwareFa.coreProject}</small>`}</p><p class="note">${h.fa}</p></div>`).join('')}</div>
+    <p class="small-note" style="text-align:center;margin-top:16px">${PR.hardwareFa.basisNote}</p>
     <div class="btn-row" style="justify-content:center;margin-top:28px"><a class="btn btn-primary" href="/pricing-calculator/">محاسبه برآورد هزینه پروژه ${icon('arrow')}</a><a class="btn btn-outline" href="/pricing/">جزئیات قیمت</a></div>
   </div>
 </section>

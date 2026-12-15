@@ -63,3 +63,23 @@ See `DEMO-FORM-SETUP.md` and `DEMO-FORM-SPECIFICATION.md`.
 - F2 Approve the form wording: consents, the optional video-link help text, and the confirmation message (no response-time promise, no free demo or PoC promise).
 - F3 Legal review of the privacy policy (D1). The form's privacy checkbox links to `/privacy/`, which goes live only with the redesign.
 - F4 Choose who receives the form's response notifications (the Google account that owns the form).
+
+## G. Industrial hardware pricing model (branch `feature/industrial-hardware-pricing`, Dec 2026)
+Research and sources: [INDUSTRIAL-HARDWARE-REFERENCE.md](INDUSTRIAL-HARDWARE-REFERENCE.md). Model: [PRICING-MODEL.md](PRICING-MODEL.md) §2. **Not deployed**; every item below needs a decision before merge.
+
+Owner decisions:
+- G1 Approve the proposed tier references and indicative prices: Edge S $999, Edge M $1,299, Edge L $1,749, replacing $650 / $1,800 / $3,500. Edge S goes **up**; Edge M and L go **down**.
+- G2 Hardware markup: set `hardwarePolicy.markup` (a fraction), or keep the reference prices. Until then the site shows «قیمت مرجع سخت‌افزار». Nothing was guessed.
+- G3 Decide how shipping, insurance, import duty, customs clearance, payment/transfer costs, local warranty/RMA handling, larger SSDs, AC cords and installation labour are covered: in the markup, as separate quotation lines, or as installation services. Not quantified anywhere.
+- G4 Core: accept "project-dependent" (no automatic Core hardware price), or approve a standard Core configuration and price. The previous $7,500 rack server is kept in `internal.previousPrice`, unused.
+- G5 Is showing reference-based hardware prices publicly acceptable at all? Alternative: show hardware as "from …" only, or only in quotations.
+- G6 Legal: export-control / sanctions and import compliance for this hardware's origin and supply route to Iran (not assessed).
+- G7 Confirm that the site must not suggest any relationship with the reference manufacturer (it does not).
+
+Engineering decisions:
+- G8 Confirm which processing platform the current CCAI software runs on. The proposal assumes the same family as the Edge references; this is inferred, not documented.
+- G9 Run the benchmark in the reference document §5 and replace the channel-range estimates (1–4 / 5–8 / 9–16 per unit) with measured values per event set. Until then every capacity is labelled an engineering estimate.
+- G10 Confirm the public assumption "analysis streams of at most 1080p". The decode limits make 4K on all channels impossible at the current ranges (e.g. 2 × 4K30 on Edge S, 4 × 4K30 on Edge M/L).
+- G11 Multi-unit Edge above 16 cameras: confirm the stacking rule (Edge L units plus a remainder unit), or prefer Core (also PRICING-VERIFICATION Q4).
+- G12 Evaluate the alternatives listed per tier: the 4-PoE/SATA NVR variant, the IP66 rugged variant for outdoor sites, and the lower-cost 26-TOPS NVR (HW-REF-11, documented 4 × 1080p30), which would need software porting.
+- G13 The reference catalogue has price-increase notices (28 Feb / 2 Mar 2026). Re-verify prices before any quotation; `internal.verifiedOn` is 2026-12-15.

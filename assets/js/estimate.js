@@ -16,14 +16,17 @@ export function edgeUnits(n, cfg) {
   return group(units, n);
 }
 
+// A unit whose price is null is project-dependent: it is listed, but contributes no number.
+const priced = (u) => typeof u.price === 'number';
 function group(units, channels) {
   const map = new Map();
-  for (const u of units) map.set(u.id, { id: u.id, name: u.name, kind: u.kind, unitPrice: u.price, capacity: u.maxChannels, count: (map.get(u.id)?.count || 0) + 1 });
-  const lines = [...map.values()].map((l) => ({ ...l, total: l.unitPrice * l.count }));
-  return { lines, cost: lines.reduce((s, l) => s + l.total, 0), capacity: lines.reduce((s, l) => s + l.capacity * l.count, 0), channels };
+  for (const u of units) map.set(u.id, { id: u.id, name: u.name, kind: u.kind, unitPrice: priced(u) ? u.price : null, projectBased: !priced(u), capacity: u.maxChannels, count: (map.get(u.id)?.count || 0) + 1 });
+  const lines = [...map.values()].map((l) => ({ ...l, total: l.projectBased ? null : l.unitPrice * l.count }));
+  return { lines, cost: lines.reduce((s, l) => s + (l.total || 0), 0), capacity: lines.reduce((s, l) => s + l.capacity * l.count, 0), channels };
 }
 
 const coreUnit = (cfg) => cfg.hardware.find((t) => t.kind === 'core');
+const LARGEST_EDGE = (cfg) => Math.max(...cfg.hardware.filter((t) => t.kind === 'edge').map((t) => t.maxChannels));
 
 // Graduated volume bands: channels 1..8 at factor 1.0, 9..16 at 0.9, etc.
 export function effectiveChannels(n, cfg) {
@@ -75,33 +78,43 @@ export function estimate(input, cfg) {
   const notes = [];
 
   // ---------- Hardware
+  // Core without a standard price (price null) is project-dependent: it is listed but never priced,
+  // and the totals say they exclude it (hardware.projectBased). Nothing is guessed in its place.
   let hwLow, hwHigh, hwLines, coreOptional = false, edgeCh = 0, coreCh = 0;
+  const c = coreUnit(cfg);
+  const corePriced = priced(c);
+  const big = LARGEST_EDGE(cfg);
   if (arch.id === 'edge') {
     const p = edgeUnits(n, cfg);
     hwLines = p.lines; hwLow = hwHigh = p.cost; edgeCh = n;
-    if (n > 16) notes.push('multi-edge');
+    if (n > big) notes.push('multi-edge');
   } else if (arch.id === 'core') {
-    const c = coreUnit(cfg);
-    hwLines = group([c], n).lines; hwLow = hwHigh = c.price; coreCh = n;
-    if (n <= 16) notes.push('core-small');
+    hwLines = group([c], n).lines; hwLow = hwHigh = corePriced ? c.price : 0; coreCh = n;
+    if (n <= big) notes.push('core-small');
   } else {
     edgeCh = Number(input.edgeChannels); coreCh = n - edgeCh;
     const p = edgeUnits(edgeCh, cfg);
-    const c = coreUnit(cfg);
     hwLines = [...p.lines];
     if (coreCh > 0) {
       hwLines.push(...group([c], coreCh).lines);
-      hwLow = hwHigh = p.cost + c.price;
+      hwLow = hwHigh = p.cost + (corePriced ? c.price : 0);
     } else {
       // All channels at the edge: central monitoring may run on an existing customer server
-      // (low) or need a Core server (high). Shown as a range, never silently assumed.
+      // or need Core. With a priced Core this is a range (without / with); never silently assumed.
       coreOptional = true;
       hwLines.push({ ...group([c], 0).lines[0], optional: true });
-      hwLow = p.cost; hwHigh = p.cost + c.price;
+      hwLow = p.cost; hwHigh = p.cost + (corePriced ? c.price : 0);
       notes.push('hybrid-core-optional');
     }
-    if (edgeCh > 16) notes.push('multi-edge');
+    if (edgeCh > big) notes.push('multi-edge');
   }
+  // Core counted in the configuration but without a price -> totals exclude it.
+  const projectBased = !corePriced && (coreCh > 0 || coreOptional);
+  if (projectBased) notes.push(coreOptional ? 'core-optional-project' : 'core-project');
+  // Heavy events lower the channels a unit can carry; the hardware price is NOT adjusted for it
+  // (no hidden factor) — the estimate flags it for engineering review instead.
+  const advanced = eventIds.some((id) => cfg.events.find((e) => e.id === id).complexity === 'advanced');
+  if (advanced && edgeCh > 0) notes.push('advanced-load');
 
   // ---------- Software
   const pc = perChannelRate(eventIds, cfg);
@@ -121,9 +134,9 @@ export function estimate(input, cfg) {
   return {
     status: 'ok',
     input: { channels: n, architecture: arch.id, events: eventIds, edgeChannels: edgeCh, coreChannels: coreCh },
-    hardware: { lines: hwLines, low: hwLow, high: hwHigh, coreOptional },
+    hardware: { lines: hwLines, low: hwLow, high: hwHigh, coreOptional, projectBased, priceBasis: cfg.hardwarePriceBasis || 'ccai' },
     software: { low: swLow, high: swHigh, mid: roundTo(mid, s.rounding), perChannel: pc, effectiveChannels: eff, architectureFactor: arch.softwareFactor, highFactor, lowFactor: r.low },
-    initial: { low: initialLow, high: initialHigh },
+    initial: { low: initialLow, high: initialHigh, excludesProjectHardware: projectBased },
     support: { includedMonths: cfg.support.includedMonths, rate, basis: cfg.support.basis, low: roundTo(initialLow * rate, s.rounding), high: roundTo(initialHigh * rate, s.rounding) },
     notes,
   };

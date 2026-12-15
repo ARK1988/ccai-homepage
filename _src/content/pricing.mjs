@@ -1,39 +1,102 @@
 // =====================================================================================
 // CCAI pricing configuration — THE single place where every price number lives.
-// The calculator page embeds this object as JSON; the estimator (assets/js/estimate.js)
+// The calculator page embeds publicPricing() as JSON; the estimator (assets/js/estimate.js)
 // and the pricing page read it. Edit values here, run `npm run build`, and every page,
 // the calculator and llms.txt update together. Formula: _docs/PRICING-MODEL.md
 //
 // status:
-//   hardware prices  -> OWNER-PROVIDED (authoritative input, Dec 2026)
+//   hardware         -> PROPOSED (Dec 2026): reference costs taken from list prices of industrial
+//                       edge AI computers (_docs/INDUSTRIAL-HARDWARE-REFERENCE.md); markup, tiers and
+//                       channel capacities await owner / engineering approval. The previous
+//                       owner-provided prices are kept in each tier's `internal.previousPrice`.
 //   software rates, complexity weights, volume bands, range margins, support rate
 //                    -> PROPOSED, awaiting owner approval (see _docs/PRICING-VERIFICATION.md)
 //
-// Never put hardware manufacturer, chip, GPU or processor names in this file or anywhere
-// public. `npm run check` fails the build if such names appear in published files.
+// Never put hardware manufacturer, chip, GPU, processor or product model names in this file or
+// anywhere public: reference products are identified only by opaque ids (HW-REF-xx) that resolve
+// in the internal document. `npm run check` fails the build if such names appear in published files.
+// The calculator page embeds publicPricing() — never this object — so `internal`, `referenceCost`
+// and the markup never reach the browser.
 // =====================================================================================
+
+// ---------------------------------------------------------------- Hardware pricing policy
+// CCAI indicative hardware price = referenceCost × (1 + markup), rounded up to `rounding`.
+// referenceCost: manufacturer list price in USD for the reference configuration, EXCLUDING VAT /
+//   sales tax, shipping, import duty, insurance, local warranty handling and installation.
+// markup: NOT SET. Awaiting owner approval — never fill in a guessed value. While it is null the
+//   site shows the reference cost itself and labels it as such (priceBasis 'reference').
+export const hardwarePolicy = {
+  currency: 'USD',
+  verifiedOn: '2026-12-15',
+  referenceBasis: 'manufacturer list price, USD, excl. VAT/sales tax, shipping and import duty',
+  markup: null,                    // e.g. 0.2 for +20% — OWNER DECISION, see _docs/VERIFICATION-NEEDED.md
+  markupStatus: 'awaiting-owner-approval',
+  rounding: 10,                    // applied only when a markup is set
+};
+
+const indicativePrice = (h) => {
+  if (h.referenceCost == null) return null;               // project-dependent (Core)
+  const m = hardwarePolicy.markup;
+  if (m == null) return h.referenceCost;
+  return Math.ceil((h.referenceCost * (1 + m)) / hardwarePolicy.rounding) * hardwarePolicy.rounding;
+};
+
+// kind: 'edge' units process cameras on site; 'core' is central processing.
+// capacity: 'engineering-estimate' = the channel range is NOT a benchmark result; it must be validated
+//   on the selected events before a quotation (see the capacity matrix in the internal reference).
+// internal: traceability only; stripped from everything published.
+const hardwareTiers = [
+  { id: 'edge-s', kind: 'edge', name: 'Edge S', category: 'Compact Industrial Edge Unit', minChannels: 1, maxChannels: 4,
+    referenceCost: 999, capacity: 'engineering-estimate',
+    fa: 'واحد پردازش لبه صنعتی فشرده برای پروژه‌های کوچک',
+    spec: ['رایانه صنعتی بدون فن', 'حافظه ۸ گیگابایت', 'SSD ۱۲۸ گیگابایت', 'دو درگاه اترنت گیگابیت'],
+    specEn: ['Fanless industrial computer', '8 GB memory', '128 GB SSD', '2× Gigabit Ethernet'],
+    internal: { sourceRef: 'HW-REF-03', alternatives: ['HW-REF-02', 'HW-REF-07', 'HW-REF-11', 'HW-REF-13'], verifiedOn: '2026-12-15',
+      pricingStatus: 'proposed', ownerApproval: 'pending', engineeringValidation: 'benchmark-required', previousPrice: 650 } },
+  { id: 'edge-m', kind: 'edge', name: 'Edge M', category: 'Industrial Edge AI Computer', minChannels: 5, maxChannels: 8,
+    referenceCost: 1299, capacity: 'engineering-estimate',
+    fa: 'رایانه صنعتی هوش مصنوعی لبه برای پروژه‌های متوسط',
+    spec: ['رایانه صنعتی بدون فن', 'حافظه ۸ گیگابایت', 'SSD ۱۲۸ گیگابایت', 'دو درگاه اترنت گیگابیت'],
+    specEn: ['Fanless industrial computer', '8 GB memory', '128 GB SSD', '2× Gigabit Ethernet'],
+    internal: { sourceRef: 'HW-REF-04', alternatives: ['HW-REF-08'], verifiedOn: '2026-12-15',
+      pricingStatus: 'proposed', ownerApproval: 'pending', engineeringValidation: 'benchmark-required', previousPrice: 1800 } },
+  { id: 'edge-l', kind: 'edge', name: 'Edge L', category: 'High-Performance Industrial Edge Unit', minChannels: 9, maxChannels: 16,
+    referenceCost: 1749, capacity: 'engineering-estimate',
+    fa: 'واحد پردازش لبه صنعتی پرظرفیت برای پروژه‌های بزرگ‌تر',
+    spec: ['رایانه صنعتی بدون فن', 'حافظه ۱۶ گیگابایت', 'SSD ۱۲۸ گیگابایت', 'دو درگاه اترنت گیگابیت'],
+    specEn: ['Fanless industrial computer', '16 GB memory', '128 GB SSD', '2× Gigabit Ethernet'],
+    internal: { sourceRef: 'HW-REF-05', alternatives: ['HW-REF-09', 'HW-REF-12'], verifiedOn: '2026-12-15',
+      pricingStatus: 'proposed', ownerApproval: 'pending', engineeringValidation: 'benchmark-required', previousPrice: 3500 } },
+  // Core: the reference catalogue contains no central / rack server, and a central workload depends on
+  // stream count, events, redundancy and storage — so Core has no standard price (project-dependent).
+  { id: 'core', kind: 'core', name: 'Core', category: 'Central AI Processing Unit', minChannels: 1, maxChannels: 48,
+    referenceCost: null, capacity: 'project',
+    fa: 'پردازش متمرکز برای پروژه‌هایی که تحلیل متمرکز ویدیو لازم دارند',
+    spec: ['سرور رک یا چند واحد پردازشی', 'پیکربندی بر اساس تعداد جریان‌ها، رخدادها و افزونگی'],
+    specEn: ['Rack server or several processing units', 'Sized to stream count, events and redundancy'],
+    internal: { sourceRef: null, verifiedOn: '2026-12-15', pricingStatus: 'project-dependent', ownerApproval: 'pending',
+      engineeringValidation: 'per-project', previousPrice: 7500 } },
+].map((h) => ({ ...h, price: indicativePrice(h) }));
 
 export const pricing = {
   version: '2026-12-15',
-  approval: { hardware: 'owner-provided', software: 'proposed', support: 'proposed' },
+  approval: { hardware: 'proposed', software: 'proposed', support: 'proposed' },
+  // 'reference' while no owner-approved markup exists: public hardware prices are reference equipment prices.
+  hardwarePriceBasis: hardwarePolicy.markup == null ? 'reference' : 'ccai',
+  hardwareFa: {
+    basisNote: 'قیمت سخت‌افزار بر پایه قیمت فهرست تجهیزات صنعتی معادل (دلار آمریکا، بررسی‌شده در آذر ۱۴۰۵) است و هزینه حمل، گمرک، مالیات و تأمین را شامل نمی‌شود؛ مبلغ نهایی سخت‌افزار در پیش‌فاکتور تعیین می‌شود.',
+    capacityNote: 'ظرفیت کانال هر واحد برآورد مهندسی است، نه نتیجه آزمون؛ با فرض جریان تحلیل حداکثر 1080p و پیش از قرارداد، روی رخدادهای انتخابی آزموده و تأیید می‌شود.',
+    coreProject: 'وابسته به پروژه؛ پس از ارزیابی فنی',
+  },
   // While approval.support is not 'owner-approved', every public mention of the support rate is labelled as proposed.
   supportProposedFa: { short: 'پیشنهادی', note: 'این نرخ پیشنهادی است و پس از تأیید نهایی، در پیشنهاد قیمت قطعی می‌شود.' },
   currency: 'USD',
   minChannels: 1,
   maxChannels: 48, // above this the calculator asks for a custom technical assessment
 
-  // ---------------------------------------------------------------- Hardware (owner-provided)
-  // kind: 'edge' units process cameras on site; 'core' is a central processing server.
-  hardware: [
-    { id: 'edge-s', kind: 'edge', name: 'Edge S', minChannels: 1, maxChannels: 4, price: 650,
-      fa: 'واحد پردازش لبه فشرده برای پروژه‌های کوچک', spec: ['محفظه صنعتی', 'حافظه SSD ۲۵۶ گیگابایت'], specEn: ['Industrial enclosure', '256 GB SSD'] },
-    { id: 'edge-m', kind: 'edge', name: 'Edge M', minChannels: 5, maxChannels: 8, price: 1800,
-      fa: 'واحد پردازش لبه تقویت‌شده برای پروژه‌های متوسط', spec: ['محفظه صنعتی', 'حافظه SSD ۵۱۲ گیگابایت'], specEn: ['Industrial enclosure', '512 GB SSD'] },
-    { id: 'edge-l', kind: 'edge', name: 'Edge L', minChannels: 9, maxChannels: 16, price: 3500,
-      fa: 'واحد پردازش لبه پرظرفیت برای پروژه‌های بزرگ‌تر', spec: ['محفظه صنعتی', 'حافظه SSD یک ترابایت'], specEn: ['Industrial enclosure', '1 TB SSD'] },
-    { id: 'core', kind: 'core', name: 'Core', minChannels: 1, maxChannels: 48, price: 7500,
-      fa: 'سرور پردازش متمرکز برای پروژه‌هایی که تحلیل متمرکز ویدیو لازم دارند', spec: ['قالب رک/سرور', 'حافظه رم ۶۴ گیگابایت', 'حافظه SSD دو ترابایت'], specEn: ['Rack / server form factor', '64 GB RAM', '2 TB SSD'] },
-  ],
+  // ---------------------------------------------------------------- Hardware (PROPOSED, see hardwareTiers above)
+  // price: CCAI indicative price in USD, or null when project-dependent.
+  hardware: hardwareTiers,
 
   // ---------------------------------------------------------------- Architectures
   // softwareFactor: multiplier on the software licence (hybrid = multi-node coordination).
@@ -142,3 +205,11 @@ export const pricing = {
     'جمع‌آوری داده و آموزش مدل برای رخدادهای پروژه‌محور، اگر در ارزیابی فنی لازم شود',
   ],
 };
+
+// What the browser may see: the same object without traceability data, reference costs or markup.
+// The estimator needs only id/kind/name/channel range/price for hardware.
+export function publicPricing(p = pricing) {
+  const copy = JSON.parse(JSON.stringify(p));
+  copy.hardware = copy.hardware.map(({ internal, referenceCost, ...pub }) => pub);
+  return copy;
+}

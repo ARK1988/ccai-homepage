@@ -1,5 +1,8 @@
 import { site, platformFeatures, capabilities, industries } from './site.mjs';
 import { pricing as PR } from './pricing.mjs';
+const coreHw = PR.hardware.find((h) => h.kind === 'core');
+const corePriced = typeof coreHw.price === 'number';
+const usdTxt = (x) => '$' + x.toLocaleString('en-US');
 import { pricingFaq } from './pricing-pages.mjs';
 import { icon, cta, faqList, faqSchema, capLink, indLink, abs, esc } from '../lib.mjs';
 
@@ -68,10 +71,10 @@ const technology = {
         <tr><th scope="row">محل پردازش</th><td>واحد پردازشی کنار دوربین‌ها در هر ساختمان یا سایت</td><td>یک سرور پردازش مرکزی</td><td>بخشی در سایت‌ها، بخشی در مرکز</td></tr>
         <tr><th scope="row">انتقال تصویر</th><td>فقط در شبکه محلی سایت</td><td>جریان ویدیوی همه دوربین‌ها تا سرور مرکزی</td><td>در سایت‌ها محلی؛ فقط رخدادها و دوربین‌های مرکزی به مرکز</td></tr>
         <tr><th scope="row">مناسب برای</th><td>یک ساختمان، کارگاه، سایت‌های دور با اینترنت محدود</td><td>مجموعه‌هایی که تصاویرشان از قبل در اتاق سرور یا مرکز کنترل جمع می‌شود</td><td>چند شعبه یا سایت پراکنده با مرکز کنترل مشترک</td></tr>
-        <tr><th scope="row">سخت‌افزار مرجع</th><td>${PR.hardware.filter((h) => h.kind === 'edge').map((h) => `<bdi>${h.name}</bdi>: ${h.minChannels === 1 ? 'تا' : `${h.minChannels} تا`} ${h.maxChannels} کانال`).join('؛ ')}</td><td><bdi>Core</bdi>: تا ${PR.hardware.find((h) => h.kind === 'core').maxChannels} کانال</td><td>ترکیب Edge و Core بر اساس ارزیابی فنی</td></tr>
+        <tr><th scope="row">سخت‌افزار مرجع</th><td>${PR.hardware.filter((h) => h.kind === 'edge').map((h) => `<bdi>${h.name}</bdi>: ${h.minChannels === 1 ? 'تا' : `${h.minChannels} تا`} ${h.maxChannels} کانال`).join('؛ ')}</td><td><bdi>Core</bdi>: ${corePriced ? `تا ${coreHw.maxChannels} کانال` : 'پیکربندی وابسته به پروژه'}</td><td>ترکیب Edge و Core بر اساس ارزیابی فنی</td></tr>
       </tbody>
     </table></div>
-    <p>همه واحدهای Edge در محفظه صنعتی و Core در قالب رک/سرور عرضه می‌شوند. ظرفیت کانال هر واحد برای پیکربندی استاندارد است و ترکیب رخدادهای سنگین روی کانال‌های زیاد در ارزیابی فنی تأیید می‌شود. بیش از ۱۶ کانال در معماری Edge با چند واحد پوشش داده می‌شود و هیچ واحدی بیش از ظرفیت خود بار نمی‌گیرد. قیمت‌ها در <a href="/pricing/#hardware">صفحه قیمت</a> و برآورد پروژه در <a href="/pricing-calculator/">محاسبه‌گر</a> آمده است. مقایسه فنی کامل: <a href="/blog/edge-core-hybrid-video-analytics-architecture/">معماری Edge، Core یا ترکیبی</a>.</p>
+    <p>واحدهای Edge رایانه‌های صنعتی بدون فن‌اند و Core، بسته به پروژه، یک سرور یا چند واحد پردازشی است. ${PR.hardwareFa.capacityNote} ترکیب رخدادهای سنگین روی کانال‌های زیاد در ارزیابی فنی تأیید می‌شود. بیش از ۱۶ کانال در معماری Edge با چند واحد پوشش داده می‌شود و هیچ واحدی بیش از ظرفیت خود بار نمی‌گیرد. قیمت‌ها در <a href="/pricing/#hardware">صفحه قیمت</a> و برآورد پروژه در <a href="/pricing-calculator/">محاسبه‌گر</a> آمده است. مقایسه فنی کامل: <a href="/blog/edge-core-hybrid-video-analytics-architecture/">معماری Edge، Core یا ترکیبی</a>.</p>
 
     <h2 id="integration">اتصال به زیرساخت دوربین مداربسته موجود</h2>
     <p>CCAI با محصولات و زیرساخت‌های شرکت‌های مختلف، از جمله دستگاه‌های ذخیره‌ساز و انواع دوربین‌ها، قابل تجمیع است. یعنی برای هوشمندسازی، لازم نیست زیرساخت فعلی کنار گذاشته شود. تصاویر معمولاً از طریق پروتکل‌های استاندارد جریان ویدیو مانند <span class="en">RTSP</span> یا رابط <span class="en">ONVIF</span> از دوربین یا ضبط‌کننده دریافت می‌شوند (<a href="/blog/camera-requirements-for-ai-video-analytics/">الزامات دوربین</a>). پیش از اجرا، کیفیت تصویر، جانمایی و زاویه هر دوربین با توجه به قابلیت موردنیاز بررسی می‌شود؛ مثلاً ${capLink('license-plate-recognition', 'پلاک‌خوانی')} و ${capLink('face-recognition', 'شناسایی چهره')} به جانمایی دقیق‌تری نسبت به ${capLink('intrusion-detection', 'تشخیص ورود به محدوده')} نیاز دارند.</p>
@@ -311,7 +314,7 @@ const faqGroups = [
   ]],
   ['هزینه و خرید', [
     ...pricingFaq.filter(([q]) => ['لایسنس نرم‌افزار چگونه محاسبه می‌شود؟', 'چه عواملی هزینه تحلیل ویدیو با هوش مصنوعی را تعیین می‌کند؟', 'آیا پشتیبانی اولیه در قیمت گنجانده شده است؟', 'چه زمانی سرور Core لازم است؟'].includes(q)),
-    ['هزینه هوش مصنوعی مداربسته چقدر است؟', 'هزینه هر پروژه از سخت‌افزار پردازشی (واحد Edge از $650 برای تا ۴ دوربین تا سرور Core $7,500 برای تا ۴۸ دوربین) و لایسنس دائمی نرم‌افزار تشکیل می‌شود که به تعداد دوربین‌ها و رخدادهای انتخابی بستگی دارد. برای برآورد پروژه خودتان از <a href="/pricing-calculator/">محاسبه‌گر برآورد هزینه</a> استفاده کنید. <a href="/pricing/">جزئیات قیمت</a>'],
+    ['هزینه هوش مصنوعی مداربسته چقدر است؟', `هزینه هر پروژه از سخت‌افزار پردازشی (واحد Edge از ${usdTxt(PR.hardware[0].price)} برای تا ۴ دوربین${corePriced ? ` تا سرور Core ${usdTxt(coreHw.price)} برای تا ۴۸ دوربین` : '؛ سخت‌افزار Core وابسته به پروژه'}) و لایسنس دائمی نرم‌افزار تشکیل می‌شود که به تعداد دوربین‌ها و رخدادهای انتخابی بستگی دارد. برای برآورد پروژه خودتان از <a href="/pricing-calculator/">محاسبه‌گر برآورد هزینه</a> استفاده کنید. <a href="/pricing/">جزئیات قیمت</a>`],
     ['چگونه دمو یا مشاوره درخواست کنم؟', `فرم آنلاین درخواست را در صفحه <a href="${site.demoHref}">درخواست دمو</a> تکمیل کنید یا با شماره ۰۹۳۳۵۲۶۲۵۲۳ (تلفن و تلگرام) تماس بگیرید.`],
   ]],
 ];

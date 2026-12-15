@@ -1,7 +1,7 @@
 // /pricing/ and /pricing-calculator/. Every number comes from ./pricing.mjs; worked examples
 // are computed with the same engine the browser runs (assets/js/estimate.js).
 import { site, capabilities } from './site.mjs';
-import { pricing as P } from './pricing.mjs';
+import { pricing as P, publicPricing } from './pricing.mjs';
 import { estimate, usd as usdRaw } from '../../assets/js/estimate.js';
 import { icon, badge, cta, faqList, faqSchema, capBySlug, capHref, abs, esc, fa } from '../lib.mjs';
 
@@ -10,6 +10,11 @@ const pct = (x) => `${fa(Math.round(x * 100))}٪`;
 const hw = (id) => P.hardware.find((h) => h.id === id);
 const edgeTiers = P.hardware.filter((h) => h.kind === 'edge');
 const core = hw('core');
+const corePriced = typeof core.price === 'number';
+// Hardware price cell: a number, or the project-dependent label (Core without a standard price).
+const hwPrice = (h) => typeof h.price === 'number' ? usd(h.price) : P.hardwareFa.coreProject;
+const refBasis = P.hardwarePriceBasis === 'reference';
+const coreText = corePriced ? `سرور Core ${usd(core.price)} (تا ${fa(core.maxChannels)} دوربین)` : `سخت‌افزار Core ${P.hardwareFa.coreProject}`;
 const evLink = (e) => e.cap ? `<a href="${capHref(capBySlug(e.cap))}">${e.fa}</a>` : e.fa;
 
 const hero = ({ crumbs, eyebrow, h1, lead, ctas = '' }) => `
@@ -27,12 +32,14 @@ export const DISCLAIMER = 'این یک برآورد تقریبی پروژه اس
 
 // ---------------------------------------------------------------- shared blocks
 const hardwareTable = () => `<div class="table-wrap"><table>
-  <thead><tr><th scope="col">پیکربندی</th><th scope="col">ظرفیت</th><th scope="col">مشخصات عمومی</th><th scope="col">قیمت سخت‌افزار</th></tr></thead>
+  <thead><tr><th scope="col">پیکربندی</th><th scope="col">ظرفیت</th><th scope="col">مشخصات عمومی</th><th scope="col">${refBasis ? 'قیمت مرجع سخت‌افزار (هر واحد)' : 'قیمت سخت‌افزار (هر واحد)'}</th></tr></thead>
   <tbody>${P.hardware.map((h) => `<tr><th scope="row"><bdi>${h.name}</bdi><br><small>${h.fa}</small></th>
-    <td>${h.kind === 'core' ? `تا ${fa(h.maxChannels)} کانال دوربین*` : h.minChannels === 1 ? `تا ${fa(h.maxChannels)} کانال دوربین` : `${fa(h.minChannels)} تا ${fa(h.maxChannels)} کانال دوربین`}</td>
-    <td>${h.spec.join('، ')}</td><td>${usd(h.price)}</td></tr>`).join('')}</tbody>
+    <td>${h.kind === 'core' ? 'وابسته به پروژه*' : h.minChannels === 1 ? `تا ${fa(h.maxChannels)} کانال دوربین†` : `${fa(h.minChannels)} تا ${fa(h.maxChannels)} کانال دوربین†`}</td>
+    <td>${h.spec.join('، ')}</td><td>${hwPrice(h)}</td></tr>`).join('')}</tbody>
 </table></div>
-<p class="small-note">* ظرفیت Core برای پیکربندی مشخص‌شده است و با رخدادهای انتخابی و شرایط پروژه در ارزیابی فنی تأیید می‌شود. Core یک گزینه وابسته به پروژه است و در هر استقراری لازم نیست. فهرست قطعات و سازنده سخت‌افزار جزو اطلاعات عمومی نیست.</p>`;
+<p class="small-note">† ${P.hardwareFa.capacityNote}</p>
+<p class="small-note">* Core در هر استقراری لازم نیست. پیکربندی آن (یک سرور یا چند واحد پردازشی) به تعداد جریان‌ها، رخدادها، افزونگی و ذخیره‌سازی بستگی دارد و قیمتش پس از ارزیابی فنی تعیین می‌شود.</p>
+<p class="small-note">${P.hardwareFa.basisNote} فهرست قطعات و سازنده سخت‌افزار جزو اطلاعات عمومی نیست.</p>`;
 
 const archCards = () => `<div class="grid grid-3">${P.architectures.map((a) => `<div class="card reveal" id="arch-${a.id}">
   <div class="icon-box">${icon(a.id === 'edge' ? 'cpu' : a.id === 'core' ? 'server' : 'layers')}</div>
@@ -56,7 +63,7 @@ const featureTable = () => {
 };
 
 const included = () => `<div class="grid grid-2">
-  <div class="card"><h3>${icon('check')} در برآورد گنجانده شده</h3><ul class="checklist">${P.included.map((x) => `<li>${x}</li>`).join('')}<li>سخت‌افزار پردازشی (Edge یا Core) متناسب با پیکربندی</li></ul></div>
+  <div class="card"><h3>${icon('check')} در برآورد گنجانده شده</h3><ul class="checklist">${P.included.map((x) => `<li>${x}</li>`).join('')}<li>${corePriced ? 'سخت‌افزار پردازشی (Edge یا Core) متناسب با پیکربندی' : 'سخت‌افزار پردازشی Edge متناسب با پیکربندی (سخت‌افزار Core پس از ارزیابی فنی)'}</li></ul></div>
   <div class="card"><h3>${icon('x')} در برآورد گنجانده نشده (در پیش‌فاکتور جداگانه)</h3><ul>${P.excluded.map((x) => `<li>${x}</li>`).join('')}</ul></div>
 </div>`;
 
@@ -69,12 +76,12 @@ const examples = [
 const exampleTable = () => `<div class="table-wrap"><table>
   <thead><tr><th scope="col">نمونه</th><th scope="col">سخت‌افزار</th><th scope="col">لایسنس نرم‌افزار</th><th scope="col">برآورد اولیه پروژه</th><th scope="col">پشتیبانی سالانه پس از ۶ ماه</th></tr></thead>
   <tbody>${examples.map(({ label, r }) => `<tr><th scope="row">${label}</th>
-    <td>${r.hardware.lines.map((l) => `${fa(l.count)}× <bdi>${l.name}</bdi>`).join(' + ')}<br>${usd(r.hardware.low)}</td>
+    <td>${r.hardware.lines.map((l) => `${fa(l.count)}× <bdi>${l.name}</bdi>${l.projectBased ? ` (${P.hardwareFa.coreProject})` : ''}`).join(' + ')}${r.hardware.low ? `<br>${usd(r.hardware.low)}` : ''}</td>
     <td>${usd(r.software.low)} تا ${usd(r.software.high)}</td>
-    <td><strong>${usd(r.initial.low)} تا ${usd(r.initial.high)}</strong></td>
+    <td><strong>${usd(r.initial.low)} تا ${usd(r.initial.high)}</strong>${r.initial.excludesProjectHardware ? '<br><small>بدون سخت‌افزار Core</small>' : ''}</td>
     <td>${usd(r.support.low)} تا ${usd(r.support.high)}</td></tr>`).join('')}</tbody>
 </table></div>
-<p class="small-note">نمونه‌ها با همان فرمول محاسبه‌گر و پارامترهای فعلی محاسبه شده‌اند و برآورد تقریبی‌اند، نه پیش‌فاکتور.</p>`;
+<p class="small-note">نمونه‌ها با همان فرمول محاسبه‌گر و پارامترهای فعلی محاسبه شده‌اند و برآورد تقریبی‌اند، نه پیش‌فاکتور.${corePriced ? '' : ' در نمونه‌های Core، سخت‌افزار Core در جمع نیامده و پس از ارزیابی فنی تعیین می‌شود.'}</p>`;
 
 // ---------------------------------------------------------------- FAQ (visible on the page + FAQPage schema)
 const maxEdge = edgeTiers[edgeTiers.length - 1];
@@ -82,8 +89,9 @@ export const pricingFaq = [
   ['تحلیل ویدیوی دوربین مداربسته با هوش مصنوعی چیست؟', 'استفاده از مدل‌های بینایی ماشین برای درک خودکار تصاویر دوربین‌ها: تشخیص افراد، چهره‌ها، خودروها، پلاک‌ها، حالات بدن و اشیاء و تبدیل آن‌ها به رخداد، هشدار و گزارش. <a href="/blog/what-is-ai-cctv-analytics/">توضیح کامل</a>'],
   ['تفاوت پردازش Edge و Core چیست؟', `در معماری Edge، واحدهای پردازشی کنار دوربین‌ها (در همان ساختمان یا سایت) تصاویر را تحلیل می‌کنند. در معماری Core، تصاویر همه دوربین‌ها به یک سرور پردازش مرکزی می‌رسد. معماری ترکیبی هر دو را به کار می‌برد. <a href="/blog/edge-core-hybrid-video-analytics-architecture/">مقایسه کامل</a>`],
   ['لایسنس نرم‌افزار چگونه محاسبه می‌شود؟', `لایسنس دائمی و یک‌باره است و به تعداد کانال دوربین، تعداد و پیچیدگی رخدادهای انتخابی و معماری بستگی دارد. هرچه دوربین‌ها و رخدادهای پیچیده‌تر بیشتر باشند، لایسنس گران‌تر است؛ برای کانال‌های بیشتر تخفیف حجمی پلکانی اعمال می‌شود. نتیجه به‌صورت بازه قیمت ارائه می‌شود.`],
-  ['یک واحد Edge چند دوربین را پردازش می‌کند؟', `${edgeTiers.map((h) => `${h.name} ${h.minChannels === 1 ? `تا ${fa(h.maxChannels)}` : `${fa(h.minChannels)} تا ${fa(h.maxChannels)}`} کانال`).join('، ')}. برای بیش از ${fa(maxEdge.maxChannels)} کانال، چند واحد Edge به کار می‌رود و هیچ واحدی بیش از ظرفیت خودش بار نمی‌گیرد.`],
-  ['چه زمانی سرور Core لازم است؟', `وقتی تصاویر دوربین‌ها از قبل در یک اتاق سرور یا مرکز کنترل جمع می‌شوند، یا وقتی پردازش و پایش متمرکز برای چند ساختمان لازم است. Core برای هر پروژه‌ای لازم نیست؛ برای پروژه‌های کوچک، Edge معمولاً اقتصادی‌تر است. ظرفیت مرجع Core تا ${fa(core.maxChannels)} کانال است.`],
+  ['یک واحد Edge چند دوربین را پردازش می‌کند؟', `${edgeTiers.map((h) => `${h.name} ${h.minChannels === 1 ? `تا ${fa(h.maxChannels)}` : `${fa(h.minChannels)} تا ${fa(h.maxChannels)}`} کانال`).join('، ')}. برای بیش از ${fa(maxEdge.maxChannels)} کانال، چند واحد Edge به کار می‌رود و هیچ واحدی بیش از ظرفیت خودش بار نمی‌گیرد. ${P.hardwareFa.capacityNote}`],
+  ['چه زمانی سرور Core لازم است؟', `وقتی تصاویر دوربین‌ها از قبل در یک اتاق سرور یا مرکز کنترل جمع می‌شوند، یا وقتی پردازش و پایش متمرکز برای چند ساختمان لازم است. Core برای هر پروژه‌ای لازم نیست؛ برای پروژه‌های کوچک، Edge معمولاً اقتصادی‌تر است. ${corePriced ? `ظرفیت مرجع Core تا ${fa(core.maxChannels)} کانال است.` : 'پیکربندی و قیمت سخت‌افزار Core به تعداد جریان‌ها، رخدادها، افزونگی و ذخیره‌سازی بستگی دارد و پس از ارزیابی فنی تعیین می‌شود.'}`],
+  ['قیمت سخت‌افزار چگونه تعیین شده است؟', `${P.hardwareFa.basisNote} سخت‌افزار و لایسنس نرم‌افزار جداگانه محاسبه می‌شوند.`],
   ['چه عواملی هزینه تحلیل ویدیو با هوش مصنوعی را تعیین می‌کند؟', 'تعداد کانال‌های دوربین، تعداد و پیچیدگی رخدادها، معماری (Edge، Core یا ترکیبی)، نیاز به جمع‌آوری داده برای رخدادهای پروژه‌محور، یکپارچه‌سازی با سامانه‌های دیگر و شرایط نصب. <a href="/blog/ai-video-analytics-cost-factors/">راهنمای عوامل هزینه</a>'],
   ['آیا پشتیبانی اولیه در قیمت گنجانده شده است؟', `بله. ${fa(P.support.includedMonths)} ماه اول پشتیبانی پس از استقرار در برآورد اولیه گنجانده شده است. پس از آن، پشتیبانی و نگهداری سالانه برابر ${pct(P.support.annualRate)} ارزش اولیه پروژه (سخت‌افزار و لایسنس نرم‌افزار) برآورد می‌شود.${P.approval.support === 'owner-approved' ? '' : ` ${P.supportProposedFa.note}`} دامنه نهایی پشتیبانی تابع قرارداد است.`],
   ['آیا چند رخداد می‌تواند هم‌زمان روی یک دوربین فعال باشد؟', 'بله؛ می‌توانید چند رخداد را برای پروژه انتخاب کنید. هر رخداد بار پردازشی اضافه می‌کند و ترکیب نهایی رخدادها در هر دوربین، در ارزیابی فنی از نظر ظرفیت سخت‌افزار تأیید می‌شود.'],
@@ -95,7 +103,7 @@ export const pricingFaq = [
 const pricingPage = {
   path: '/pricing/', type: 'page',
   title: 'قیمت هوش مصنوعی مداربسته CCAI؛ سخت‌افزار، لایسنس و پشتیبانی (دلار)',
-  description: `قیمت‌گذاری CCAI به دلار: سخت‌افزار Edge از ${usdRaw(hw('edge-s').price)} تا سرور Core ${usdRaw(core.price)}، لایسنس دائمی نرم‌افزار بر اساس تعداد دوربین و رخدادها، ${P.support.includedMonths} ماه پشتیبانی رایگان و محاسبه‌گر برآورد هزینه پروژه.`,
+  description: `قیمت‌گذاری CCAI به دلار: سخت‌افزار Edge از ${usdRaw(hw('edge-s').price)}${corePriced ? ` تا سرور Core ${usdRaw(core.price)}` : '، Core وابسته به پروژه'}، لایسنس دائمی نرم‌افزار بر اساس تعداد دوربین و رخدادها، ${P.support.includedMonths} ماه پشتیبانی رایگان و محاسبه‌گر برآورد هزینه پروژه.`,
   breadcrumbs: [['قیمت', '/pricing/']],
   body: `${hero({ crumbs: [['قیمت', '/pricing/']], eyebrow: '<span class="en">Pricing (USD)</span>', h1: 'قیمت هوش مصنوعی مداربسته CCAI',
     lead: 'هزینه هر پروژه از چهار جزء شفاف تشکیل می‌شود: سخت‌افزار پردازشی، لایسنس دائمی نرم‌افزار، برآورد اولیه کل پروژه و پشتیبانی سالانه پس از ۶ ماه اول. همه مبالغ به دلار آمریکا هستند.',
@@ -103,10 +111,10 @@ const pricingPage = {
 <section class="section">
   <div class="container">
     <div class="answer-box" style="max-width:900px"><span class="label">قیمت در یک نگاه</span>
-      <p>سخت‌افزار Edge از ${usd(hw('edge-s').price)} (تا ${fa(hw('edge-s').maxChannels)} دوربین) و سرور Core ${usd(core.price)} (تا ${fa(core.maxChannels)} دوربین). لایسنس نرم‌افزار دائمی است و با تعداد دوربین‌ها و پیچیدگی رخدادهای انتخابی تغییر می‌کند. ${fa(P.support.includedMonths)} ماه اول پشتیبانی رایگان است و پس از آن، پشتیبانی سالانه ${pct(P.support.annualRate)} ارزش اولیه پروژه است${P.approval.support === 'owner-approved' ? '' : ` (${P.supportProposedFa.short})`}. برای برآورد پروژه خودتان از <a href="/pricing-calculator/">محاسبه‌گر</a> استفاده کنید.</p></div>
+      <p>سخت‌افزار Edge از ${usd(hw('edge-s').price)} (تا ${fa(hw('edge-s').maxChannels)} دوربین) و ${coreText}. لایسنس نرم‌افزار دائمی است و با تعداد دوربین‌ها و پیچیدگی رخدادهای انتخابی تغییر می‌کند. ${fa(P.support.includedMonths)} ماه اول پشتیبانی رایگان است و پس از آن، پشتیبانی سالانه ${pct(P.support.annualRate)} ارزش اولیه پروژه است${P.approval.support === 'owner-approved' ? '' : ` (${P.supportProposedFa.short})`}. برای برآورد پروژه خودتان از <a href="/pricing-calculator/">محاسبه‌گر</a> استفاده کنید.</p></div>
     <h2 style="font-size:1.35rem;margin-top:8px">اجزای قیمت هر پروژه</h2>
     <ol class="steps reveal" aria-label="اجزای قیمت پروژه">
-      <li><h3>سخت‌افزار</h3><p>واحدهای Edge یا سرور Core، متناسب با تعداد دوربین‌ها و معماری.</p></li>
+      <li><h3>سخت‌افزار</h3><p>واحدهای Edge یا Core، متناسب با تعداد دوربین‌ها و معماری؛ جدا از لایسنس محاسبه می‌شود.</p></li>
       <li><h3>لایسنس نرم‌افزار</h3><p>دائمی؛ بر اساس تعداد کانال، رخدادها و پیچیدگی آن‌ها.</p></li>
       <li><h3>برآورد اولیه پروژه</h3><p>جمع سخت‌افزار و لایسنس، به‌صورت بازه قیمت.</p></li>
       <li><h3>پشتیبانی سالانه</h3><p>${fa(P.support.includedMonths)} ماه اول رایگان؛ سپس ${pct(P.support.annualRate)} ارزش اولیه در سال${P.approval.support === 'owner-approved' ? '' : ` (${P.supportProposedFa.short})`}.</p></li>
@@ -115,7 +123,7 @@ const pricingPage = {
 </section>
 <section class="section soft" id="hardware">
   <div class="container">
-    <div class="section-head"><h2>سخت‌افزار پردازشی</h2><p>پیکربندی سخت‌افزار از تعداد دوربین‌ها و معماری تعیین می‌شود. قیمت‌ها برای هر واحد است.</p></div>
+    <div class="section-head"><h2>سخت‌افزار پردازشی</h2><p>پیکربندی سخت‌افزار از تعداد دوربین‌ها و معماری تعیین می‌شود. قیمت‌ها برای هر واحد است و مبنای آن‌ها زیر جدول آمده است.</p></div>
     ${hardwareTable()}
   </div>
 </section>
@@ -127,8 +135,9 @@ const pricingPage = {
       <h3>قواعد تعیین سخت‌افزار</h3>
       <ul>
         <li><strong>Edge:</strong> ${edgeTiers.map((h) => `${h.minChannels === 1 ? `تا ${fa(h.maxChannels)}` : `${fa(h.minChannels)} تا ${fa(h.maxChannels)}`} دوربین ← <bdi>${h.name}</bdi>`).join('؛ ')}. بیش از ${fa(maxEdge.maxChannels)} دوربین ← به تعداد لازم <bdi>${maxEdge.name}</bdi> و یک واحد کوچک‌تر برای باقی‌مانده. مثلاً ۱۷ دوربین = <bdi>Edge L</bdi> + <bdi>Edge S</bdi>.</li>
-        <li><strong>Core:</strong> یک سرور Core تا ${fa(core.maxChannels)} دوربین.</li>
-        <li><strong>ترکیبی:</strong> واحدهای Edge برای دوربین‌هایی که در محل پردازش می‌شوند و یک Core اگر بخشی از دوربین‌ها به‌صورت مرکزی پردازش شوند. اگر همه دوربین‌ها در Edge پردازش شوند، Core اختیاری است و برآورد به‌صورت بازه (بدون و با Core) نشان داده می‌شود.</li>
+        <li><strong>Core:</strong> ${corePriced ? `یک سرور Core تا ${fa(core.maxChannels)} دوربین.` : 'یک سرور یا چند واحد پردازشی، بسته به تعداد جریان‌ها، رخدادها و افزونگی؛ سخت‌افزار Core پس از ارزیابی فنی قیمت‌گذاری می‌شود و برآورد خودکار آن را در جمع نمی‌آورد.'}</li>
+        <li><strong>ترکیبی:</strong> واحدهای Edge برای دوربین‌هایی که در محل پردازش می‌شوند و Core اگر بخشی از دوربین‌ها به‌صورت مرکزی پردازش شوند. ${corePriced ? 'اگر همه دوربین‌ها در Edge پردازش شوند، Core اختیاری است و برآورد به‌صورت بازه (بدون و با Core) نشان داده می‌شود.' : 'اگر همه دوربین‌ها در Edge پردازش شوند، Core اختیاری است؛ پایش متمرکز ممکن است روی سرور موجود شما اجرا شود.'}</li>
+        <li><strong>ظرفیت:</strong> ${P.hardwareFa.capacityNote} رخدادهای پیشرفته بار پردازشی بیشتری دارند و ممکن است واحد بزرگ‌تر یا واحد بیشتری لازم کنند.</li>
         <li>بیش از ${fa(P.maxChannels)} دوربین: ارزیابی فنی اختصاصی.</li>
       </ul>
       <p>برآورد خودکار فرض می‌کند دوربین‌ها در یک محل‌اند. در پروژه‌های چندسایتی، هر سایت واحد Edge خودش را لازم دارد و پیکربندی نهایی در ارزیابی فنی تعیین می‌شود. توضیح فنی بیشتر: <a href="/technology/#architectures">فناوری و معماری</a>.</p>
@@ -187,14 +196,14 @@ ${cta({ title: 'برآورد هزینه پروژه خودتان را ببینی�
       description: 'سامانه تحلیل ویدیوی دوربین مداربسته با هوش مصنوعی؛ لایسنس دائمی بر اساس تعداد کانال و رخدادها.', publisher: { '@id': `${site.url}/#organization` }, url: abs('/pricing/') },
     { '@type': 'ItemList', '@id': `${abs('/pricing/')}#hardware`, name: 'پیکربندی‌های سخت‌افزاری CCAI',
       itemListElement: P.hardware.map((h, i) => ({ '@type': 'ListItem', position: i + 1, item: {
-        '@type': 'Product', '@id': `${abs('/pricing/')}#${h.id}`, name: `CCAI ${h.name}`, description: `${h.fa}؛ ${h.kind === 'core' ? 'تا' : h.minChannels === 1 ? 'تا' : `${h.minChannels} تا`} ${h.maxChannels} کانال دوربین؛ ${h.spec.join('، ')}`,
-        offers: { '@type': 'Offer', price: h.price, priceCurrency: 'USD', url: abs('/pricing/#hardware'), seller: { '@id': `${site.url}/#organization` } } } })) },
+        '@type': 'Product', '@id': `${abs('/pricing/')}#${h.id}`, name: `CCAI ${h.name}`, description: `${h.fa}؛ ${h.kind === 'core' ? 'ظرفیت وابسته به پروژه' : `${h.minChannels === 1 ? 'تا' : `${h.minChannels} تا`} ${h.maxChannels} کانال دوربین (برآورد مهندسی)`}؛ ${h.spec.join('، ')}`,
+        ...(typeof h.price === 'number' ? { offers: { '@type': 'Offer', price: h.price, priceCurrency: 'USD', url: abs('/pricing/#hardware'), seller: { '@id': `${site.url}/#organization` } } } : {}) } })) },
     { ...faqSchema(pricingFaq, `${abs('/pricing/')}#faq`), isPartOf: { '@id': `${abs('/pricing/')}#webpage` } },
   ],
 };
 
 // ================================================================ /pricing-calculator/
-const cfgJson = JSON.stringify({ pricing: P, form: { base: site.demoForm, fields: site.demoFormFields }, phone: site.phoneIntl }).replace(/</g, '\\u003c');
+const cfgJson = JSON.stringify({ pricing: publicPricing(), form: { base: site.demoForm, fields: site.demoFormFields }, phone: site.phoneIntl }).replace(/</g, '\\u003c');
 
 const eventFieldsets = () => P.categories.map((c) => `
 <fieldset class="ev-group" data-cat="${c.id}">
@@ -289,9 +298,9 @@ const calcPage = {
   <div class="container prose">
     <h2>این برآورد چگونه محاسبه می‌شود؟</h2>
     <ol>
-      <li><strong>سخت‌افزار:</strong> از تعداد دوربین‌ها و معماری. ${edgeTiers.map((h) => `<bdi>${h.name}</bdi> ${usd(h.price)}`).join('، ')} و <bdi>Core</bdi> ${usd(core.price)}. جزئیات در <a href="/pricing/#architectures">قواعد تعیین سخت‌افزار</a>.</li>
+      <li><strong>سخت‌افزار:</strong> از تعداد دوربین‌ها و معماری، جدا از لایسنس. ${edgeTiers.map((h) => `<bdi>${h.name}</bdi> ${usd(h.price)}`).join('، ')} و <bdi>Core</bdi> ${hwPrice(core)}. ${P.hardwareFa.basisNote} جزئیات در <a href="/pricing/#architectures">قواعد تعیین سخت‌افزار</a>.</li>
       <li><strong>لایسنس نرم‌افزار:</strong> هزینه پایه هر کانال به‌علاوه رخدادهای انتخابی بر اساس پیچیدگی، با تخفیف حجمی پلکانی و ضریب معماری. نتیجه به‌صورت بازه: کف ${pct(P.range.low)} و سقف ${pct(P.range.high)} مقدار محاسبه‌شده؛ با رخدادهای پروژه‌محور یا نیازمند امکان‌سنجی، سقف ${pct(P.range.high + P.range.uncertaintyHighAdd)}. حداقل لایسنس هر پروژه ${usd(P.software.projectMinimum)}.</li>
-      <li><strong>برآورد اولیه پروژه:</strong> سخت‌افزار + لایسنس نرم‌افزار.</li>
+      <li><strong>برآورد اولیه پروژه:</strong> سخت‌افزار + لایسنس نرم‌افزار${corePriced ? '' : '؛ وقتی Core در پیکربندی باشد، سخت‌افزار Core در این جمع نیست'}.</li>
       <li><strong>پشتیبانی سالانه:</strong> ${fa(P.support.includedMonths)} ماه اول رایگان؛ سپس ${pct(P.support.annualRate)} برآورد اولیه پروژه در سال (غیرمرکب${P.approval.support === 'owner-approved' ? '' : `؛ نرخ ${P.supportProposedFa.short}`}).</li>
     </ol>
     <h3>نمونه برآوردها</h3>

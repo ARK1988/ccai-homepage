@@ -15,6 +15,8 @@
   const money = (x) => '$' + Math.round(x).toLocaleString('en-US');
   const usd = (x) => `<bdi class="usd">${money(x)}</bdi>`;
   const range = (lo, hi) => lo === hi ? usd(lo) : `${usd(lo)} تا ${usd(hi)}`;
+  const HW = P.hardwareFa || {};
+  const refBasis = P.hardwarePriceBasis === 'reference';
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const archName = (id) => P.architectures.find((a) => a.id === id)?.fa || '';
   const evName = (id) => P.events.find((e) => e.id === id)?.fa || id;
@@ -30,9 +32,12 @@
   const setMini = (html) => { if (mini.innerHTML !== html) mini.innerHTML = html; mini.hidden = !html; };
 
   const NOTES = {
-    'multi-edge': `برای بیش از ${fa(16)} کانال، چند واحد Edge در نظر گرفته شده است؛ هیچ واحدی بیش از ظرفیت خودش بار نمی‌گیرد.`,
+    'multi-edge': `برای بیش از ${fa(16)} کانال، چند واحد Edge در نظر گرفته شده است؛ هیچ واحدی بیش از ظرفیت خودش بار نمی‌گیرد. تقسیم دوربین‌ها بین واحدها در ارزیابی فنی تأیید می‌شود.`,
     'core-small': `برای ${fa(16)} دوربین یا کمتر، معماری Edge معمولاً اقتصادی‌تر از Core است.`,
-    'hybrid-core-optional': 'همه کانال‌ها در Edge پردازش می‌شوند. پایش متمرکز ممکن است روی سرور موجود شما یا یک Core اجرا شود؛ کف برآورد بدون Core و سقف آن با Core است.',
+    'hybrid-core-optional': 'همه کانال‌ها در Edge پردازش می‌شوند. پایش متمرکز ممکن است روی سرور موجود شما یا یک Core اجرا شود.',
+    'core-project': 'سخت‌افزار Core وابسته به پروژه است (یک سرور یا چند واحد پردازشی، بسته به تعداد جریان‌ها، رخدادها و افزونگی) و پس از ارزیابی فنی قیمت‌گذاری می‌شود؛ جمع برآورد، سخت‌افزار Core را ندارد.',
+    'core-optional-project': 'اگر پایش متمرکز به Core نیاز داشته باشد، سخت‌افزار آن پس از ارزیابی فنی قیمت‌گذاری می‌شود و در این جمع نیست.',
+    'advanced-load': 'رخدادهای پیشرفته بار پردازشی بیشتری دارند؛ ممکن است واحد بزرگ‌تر یا واحد بیشتری لازم شود. این موضوع در ارزیابی فنی بررسی می‌شود و در قیمت بالا لحاظ نشده است.',
     'uncertain-events': 'برخی رخدادهای انتخابی پروژه‌محور یا نیازمند امکان‌سنجی‌اند؛ سقف بازه بالاتر رفته و امکان‌پذیری آن‌ها پیش از قرارداد بررسی می‌شود.',
     'project-minimum': `حداقل لایسنس نرم‌افزار هر پروژه (${money(P.software.projectMinimum)}) اعمال شده است.`,
   };
@@ -84,16 +89,18 @@
         <div class="btn-row"><button type="button" class="btn btn-primary" data-open-lead>درخواست پیش‌فاکتور دقیق</button><a class="btn btn-outline" href="tel:${phone}">تماس تلفنی</a></div>`;
       return;
     }
-    setMini(`<span>برآورد اولیه: <strong>${range(r.initial.low, r.initial.high)}</strong></span><span class="mini-go">جزئیات</span>`);
-    const hwLines = r.hardware.lines.map((l) => `<li>${fa(l.count)} × <bdi>${l.name}</bdi> ${l.optional ? '<small>(اختیاری)</small>' : `<small>(ظرفیت هر واحد ${fa(l.capacity)} کانال)</small>`} <span>${usd(l.total)}</span></li>`).join('');
+    const exCore = r.initial.excludesProjectHardware;
+    setMini(`<span>برآورد اولیه${exCore ? ' (بدون Core)' : ''}: <strong>${range(r.initial.low, r.initial.high)}</strong></span><span class="mini-go">جزئیات</span>`);
+    const hwLines = r.hardware.lines.map((l) => `<li>${fa(l.count)} × <bdi>${l.name}</bdi> ${l.optional ? '<small>(اختیاری)</small>' : l.projectBased ? '' : `<small>(تا ${fa(l.capacity)} کانال در هر واحد، برآورد مهندسی)</small>`} <span>${l.projectBased ? HW.coreProject : usd(l.total)}</span></li>`).join('');
+    const hwTotal = r.hardware.lines.some((l) => !l.projectBased) ? `<strong>${range(r.hardware.low, r.hardware.high)}</strong>${exCore ? ' <small>+ سخت‌افزار Core</small>' : ''}` : '';
     const pc = r.software.perChannel;
     result.innerHTML = `
       <h2 id="res-title">برآورد اولیه پروژه</h2>
       <p class="big-range">${range(r.initial.low, r.initial.high)}</p>
-      <p class="help">سخت‌افزار + لایسنس دائمی نرم‌افزار، ${fa(P.support.includedMonths)} ماه پشتیبانی رایگان</p>
+      <p class="help">${exCore ? 'لایسنس دائمی نرم‌افزار' + (r.hardware.low ? ' + سخت‌افزار Edge' : '') + '؛ <strong>سخت‌افزار Core در این جمع نیست</strong> و پس از ارزیابی فنی تعیین می‌شود' : 'سخت‌افزار + لایسنس دائمی نرم‌افزار'}، ${fa(P.support.includedMonths)} ماه پشتیبانی رایگان</p>
       <dl class="res-list">
         <div><dt>الف. پیکربندی</dt><dd>${fa(r.input.channels)} کانال، ${archName(r.input.architecture)}${r.input.architecture === 'hybrid' ? ` (${fa(r.input.edgeChannels)} در Edge، ${fa(r.input.coreChannels)} در Core)` : ''}، ${fa(r.input.events.length)} رخداد</dd></div>
-        <div><dt>ب. سخت‌افزار</dt><dd><ul class="hw-lines">${hwLines}</ul><strong>${range(r.hardware.low, r.hardware.high)}</strong></dd></div>
+        <div><dt>ب. سخت‌افزار${refBasis ? ' (قیمت مرجع)' : ''}</dt><dd><ul class="hw-lines">${hwLines}</ul>${hwTotal}<br><small>${HW.basisNote || ''}</small></dd></div>
         <div><dt>ج. لایسنس نرم‌افزار (دائمی)</dt><dd><strong>${range(r.software.low, r.software.high)}</strong>
           <details class="why"><summary>این عدد از کجا آمده؟</summary>
             <ul>
@@ -102,11 +109,11 @@
               ${r.software.architectureFactor !== 1 ? `<li>ضریب معماری ترکیبی: ${fa(r.software.architectureFactor)}</li>` : ''}
               <li>بازه: ${fa(Math.round(r.software.lowFactor * 100))}٪ تا ${fa(Math.round(r.software.highFactor * 100))}٪ مقدار محاسبه‌شده</li>
             </ul></details></dd></div>
-        <div><dt>د. برآورد اولیه پروژه</dt><dd><strong>${range(r.initial.low, r.initial.high)}</strong></dd></div>
-        <div><dt>هـ. پشتیبانی</dt><dd>${fa(P.support.includedMonths)} ماه اول: <strong>رایگان</strong><br>پس از آن: <strong>${range(r.support.low, r.support.high)}</strong> در سال<br><small>${fa(Math.round(r.support.rate * 100))}٪ برآورد اولیه پروژه (سخت‌افزار + لایسنس) در سال؛ غیرمرکب.${P.approval && P.approval.support !== 'owner-approved' ? ' ' + P.supportProposedFa.note : ''} دامنه نهایی تابع قرارداد است.</small></dd></div>
+        <div><dt>د. برآورد اولیه پروژه</dt><dd><strong>${range(r.initial.low, r.initial.high)}</strong>${exCore ? '<br><small>بدون سخت‌افزار Core</small>' : ''}</dd></div>
+        <div><dt>هـ. پشتیبانی</dt><dd>${fa(P.support.includedMonths)} ماه اول: <strong>رایگان</strong><br>پس از آن: <strong>${range(r.support.low, r.support.high)}</strong> در سال<br><small>${fa(Math.round(r.support.rate * 100))}٪ برآورد اولیه پروژه (سخت‌افزار + لایسنس) در سال؛ غیرمرکب.${exCore ? ' سهم سخت‌افزار Core پس از قیمت‌گذاری آن اضافه می‌شود.' : ''}${P.approval && P.approval.support !== 'owner-approved' ? ' ' + P.supportProposedFa.note : ''} دامنه نهایی تابع قرارداد است.</small></dd></div>
       </dl>
       ${r.notes.length ? `<ul class="res-notes">${r.notes.map((n) => `<li>${NOTES[n]}</li>`).join('')}</ul>` : ''}
-      <p class="res-assume">فرض: دوربین‌ها در یک محل‌اند و تصویرشان از طریق شبکه در دسترس است. هزینه دوربین، کابل‌کشی، مالیات، سفر و یکپارچه‌سازی با سامانه‌های دیگر در این برآورد نیست.</p>
+      <p class="res-assume">${HW.capacityNote ? HW.capacityNote + ' ' : ''}فرض: دوربین‌ها در یک محل‌اند و تصویرشان از طریق شبکه در دسترس است. هزینه دوربین، کابل‌کشی، مالیات، سفر و یکپارچه‌سازی با سامانه‌های دیگر در این برآورد نیست.</p>
       <p class="res-disclaimer">این یک برآورد تقریبی است، نه پیش‌فاکتور نهایی.</p>
       <button type="button" class="btn btn-primary btn-block" data-open-lead>درخواست پیش‌فاکتور دقیق</button>`;
   }
@@ -121,9 +128,10 @@
       `رخدادها: ${input.events.map(evName).join('، ')}`,
     ];
     if (r.status === 'ok') {
-      lines.push(`سخت‌افزار: ${r.hardware.lines.map((l) => `${l.count}x ${l.name}${l.optional ? ' (اختیاری)' : ''}`).join(' + ')} = ${money(r.hardware.low)}${r.hardware.high !== r.hardware.low ? ` تا ${money(r.hardware.high)}` : ''}`);
+      const ex = r.initial.excludesProjectHardware;
+      lines.push(`سخت‌افزار${refBasis ? ' (قیمت مرجع)' : ''}: ${r.hardware.lines.map((l) => `${l.count}x ${l.name}${l.optional ? ' (اختیاری)' : ''}${l.projectBased ? ` (${HW.coreProject})` : ''}`).join(' + ')}${r.hardware.low ? ` = ${money(r.hardware.low)}${r.hardware.high !== r.hardware.low ? ` تا ${money(r.hardware.high)}` : ''}` : ''}`);
       lines.push(`لایسنس نرم‌افزار: ${money(r.software.low)} تا ${money(r.software.high)}`);
-      lines.push(`برآورد اولیه پروژه: ${money(r.initial.low)} تا ${money(r.initial.high)}`);
+      lines.push(`برآورد اولیه پروژه${ex ? ' (بدون سخت‌افزار Core)' : ''}: ${money(r.initial.low)} تا ${money(r.initial.high)}`);
       lines.push(`پشتیبانی سالانه پس از ${P.support.includedMonths} ماه: ${money(r.support.low)} تا ${money(r.support.high)}${P.approval && P.approval.support !== 'owner-approved' ? ` (نرخ ${P.supportProposedFa.short})` : ''}`);
     } else if (r.status === 'quote') lines.push('بیش از ۴۸ کانال: نیازمند ارزیابی فنی اختصاصی');
     const proj = $('#project').value.trim();

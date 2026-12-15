@@ -189,7 +189,7 @@ export default [
 <h2 id="ccai-model">مدل قیمت‌گذاری CCAI</h2>
 <p>در CCAI این عوامل به‌صورت شفاف در برآورد لحاظ می‌شوند:</p>
 <ul>
-  <li><strong>سخت‌افزار:</strong> ${edge.map((h) => `<bdi>${h.name}</bdi> ${usd(h.price)}`).join('، ')} و <bdi>Core</bdi> ${usd(core.price)}؛ بر اساس تعداد دوربین و معماری.</li>
+  <li><strong>سخت‌افزار:</strong> ${edge.map((h) => `<bdi>${h.name}</bdi> ${usd(h.price)}`).join('، ')} و <bdi>Core</bdi> ${typeof core.price === 'number' ? usd(core.price) : P.hardwareFa.coreProject}؛ بر اساس تعداد دوربین و معماری و جدا از لایسنس. ${P.hardwareFa.basisNote}</li>
   <li><strong>لایسنس دائمی:</strong> هزینه پایه هر کانال به‌علاوه رخدادهای انتخابی بر اساس پیچیدگی، با تخفیف حجمی پلکانی؛ نتیجه به‌صورت بازه.</li>
   <li><strong>پشتیبانی:</strong> ${fa(P.support.includedMonths)} ماه اول رایگان؛ سپس ${fa(Math.round(P.support.annualRate * 100))}٪ ارزش اولیه پروژه در سال${P.approval.support === 'owner-approved' ? '' : ` (${P.supportProposedFa.short})`}.</li>
 </ul>

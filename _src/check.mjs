@@ -22,7 +22,7 @@ const idsCache = new Map();
 
 // Content policy (Dec 2026): hardware is described generically — no manufacturer, chip, GPU, CPU
 // or model names in anything published. Old toman/rial prices must not reappear.
-const BANNED_HW = /\b(nvidia|jetson|orin|xavier|geforce|quadro|tesla\s?t4|rtx|ada\s+lovelace|l4\s+gpu|cuda|tensorrt|deepstream|intel|xeon|core\s?i[3579]|amd|ryzen|epyc|radeon|hailo|coral|edge\s?tpu|movidius|myriad|qualcomm|snapdragon|rockchip|ambarella|ascend|supermicro|dell|lenovo|hikvision|dahua|advantech)\b/i;
+const BANNED_HW = /\b(nvidia|jetson|orin|xavier|geforce|quadro|tesla\s?t4|rtx|ada\s+lovelace|l4\s+gpu|cuda|tensorrt|deepstream|intel|xeon|core\s?i[3579]|amd|ryzen|epyc|radeon|hailo|coral|edge\s?tpu|movidius|myriad|qualcomm|snapdragon|rockchip|ambarella|ascend|supermicro|dell|lenovo|hikvision|dahua|advantech|seeed(?:\s?studio)?|recomputer|reserver|raspberry\s?pi|broadcom|rk3[0-9]{3}|rk1820|agx|j[1-5]0[1-4][0-2])\b/i;
 const BANNED_PRICE = /(تومان|ریال|\bIRR\b|\btoman\b|\brial\b)/i;
 const visibleText = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
 const policy = (f, text, label) => {
@@ -82,6 +82,12 @@ for (const f of files) {
     const form = JSON.parse(cfg[1]).form || {};
     if (form.base !== site.demoForm) err(f, `calculator hand-off opens ${form.base} instead of site.demoForm`);
     if (!form.fields || !Object.values(form.fields).every((v) => /^entry\.\d+$/.test(v))) err(f, 'calculator hand-off fields must be Google Forms entry IDs');
+  }
+  // The embedded pricing config must be publicPricing(): no traceability data, reference costs or markup.
+  if (cfg) {
+    const raw = cfg[1];
+    for (const k of ['"internal"', '"referenceCost"', '"markup"', 'HW-REF-', '"previousPrice"', '"sourceRef"']) if (raw.includes(k)) err(f, `internal hardware pricing data in the public calculator config: ${k}`);
+    for (const h of JSON.parse(raw).pricing.hardware) if (h.kind === 'edge' && typeof h.price !== 'number') err(f, `edge tier ${h.id} has no price`);
   }
   // Applies while the demo form is connected (with site.demoForm empty, /demo/ falls back to the order form).
   if (site.demoForm) for (const m of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {

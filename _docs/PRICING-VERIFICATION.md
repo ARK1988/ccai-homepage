@@ -1,6 +1,6 @@
 # Pricing: items that need owner approval
 
-Until these items are confirmed, the public pricing page and the calculator show every software and support figure as an **estimate**, with the mandated disclaimer. The hardware prices are shown as provided by you.
+Until these items are confirmed, the public pricing page and the calculator show every software and support figure as an **estimate**, with the mandated disclaimer. The hardware prices were originally provided by you; the branch `feature/industrial-hardware-pricing` proposes replacing them with an industrial reference model (see [INDUSTRIAL-HARDWARE-REFERENCE.md](INDUSTRIAL-HARDWARE-REFERENCE.md) and VERIFICATION-NEEDED §G). Q4 and Q6 below are partly answered by the capacity matrix there.
 
 Every item below lives in `_src/content/pricing.mjs`, unless another file is named. To apply a decision: edit the file, then run `npm run build && npm test && npm run check`.
 
