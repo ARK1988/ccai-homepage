@@ -13,6 +13,14 @@ export const site = {
   tagline: 'هوش مصنوعی برای تحلیل تصاویر دوربین‌های مداربسته',
   // Brand slogan (campaign "CCTV records. CCAI understands."). Used in hero, campaign section, footer, About, schema, llms.txt.
   slogan: { en: 'CCTV records. CCAI understands.', fa: 'CCTV ضبط می‌کند؛ CCAI تحلیل می‌کند.' },
+  // PoC request backend (_worker/poc). Empty endpoint = online submission OFF: the form is shown but cannot send,
+  // and visitors are offered an honest manual route. Owner approval is required before setting these
+  // (see _docs/POC-IMPLEMENTATION-REPORT.md). For local testing only: POC_API=http://127.0.0.1:8787/api/poc npm run build
+  poc: {
+    endpoint: process.env.POC_API || '',
+    turnstileSiteKey: process.env.POC_TURNSTILE_SITEKEY || '',  // public site key; the secret stays in the Worker
+    retentionText: '',                                           // owner-approved retention/deletion wording; empty = not published
+  },
   phone: '09335262523',
   phoneIntl: '+989335262523',
   phoneDisplay: '۰۹۳۳ ۵۲۶ ۲۵۲۳',
@@ -39,6 +47,7 @@ export const nav = [
   ['فناوری', '/technology/'],
   ['قیمت', '/pricing/'],
   ['برآورد هزینه', '/pricing-calculator/'],
+  ['درخواست PoC', '/request-a-poc/'],
   ['دانشنامه', '/blog/'],
   ['درباره ما', '/about/'],
   ['تماس', '/contact/'],

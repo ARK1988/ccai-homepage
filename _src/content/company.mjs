@@ -171,6 +171,7 @@ const contact = {
         <li><span class="icon-box">${icon('send')}</span><div><strong>تلگرام</strong>از طریق همین شماره: <span class="phone">${site.phoneDisplay}</span></div></li>
         <li><span class="icon-box">${icon('pin')}</span><div><strong>نشانی</strong>${site.addressFull}</div></li>
         <li><span class="icon-box">${icon('file')}</span><div><strong>فرم آنلاین</strong><a href="${site.orderForm}" target="_blank" rel="noopener">فرم درخواست و سفارش CCAI</a></div></li>
+        <li><span class="icon-box">${icon('scan')}</span><div><strong>درخواست اجرای پایلوت (PoC)</strong><a href="/request-a-poc/">چالش تصویری‌تان را با یک ویدئوی نمونه مطرح کنید</a></div></li>
       </ul>
     </div>
     <div class="card">

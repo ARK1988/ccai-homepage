@@ -18,6 +18,8 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const archName = (id) => P.architectures.find((a) => a.id === id)?.fa || '';
   const evName = (id) => P.events.find((e) => e.id === id)?.fa || id;
+  // Link to the PoC form with the current choices (configuration only, no personal data).
+  const pocLink = (r) => { const caps = [...new Set(r.input.events.map((id) => P.events.find((e) => e.id === id)?.cap).filter(Boolean))]; const q = new URLSearchParams(); if (caps.length) q.set('cap', caps.join(',')); q.set('deployment', r.input.architecture); return '/request-a-poc/?' + q.toString(); };
 
   const form = $('#calc-form'), result = $('#result'), lead = $('#lead');
   const ch = $('#channels'), chRange = $('#channels-range'), edge = $('#edgeChannels'), hybridRow = $('#hybrid-row');
@@ -81,7 +83,8 @@
       setMini('<span>بیش از ۴۸ کانال: ارزیابی فنی اختصاصی</span><span class="mini-go">جزئیات</span>');
       result.innerHTML = `<h2 id="res-title">ارزیابی فنی اختصاصی لازم است</h2>
         <p>برآورد خودکار تا ${fa(P.maxChannels)} کانال دوربین انجام می‌شود. برای ${fa(r.channels)} کانال، طراحی سخت‌افزار و قیمت در ارزیابی فنی اختصاصی تعیین می‌شود.</p>
-        <div class="btn-row"><button type="button" class="btn btn-primary" data-open-lead>درخواست پیش‌فاکتور دقیق</button><a class="btn btn-outline" href="tel:${phone}">تماس تلفنی</a></div>`;
+        <div class="btn-row"><button type="button" class="btn btn-primary" data-open-lead>درخواست پیش‌فاکتور دقیق</button><a class="btn btn-outline" href="tel:${phone}">تماس تلفنی</a></div>
+        <p class="res-poc"><a href="/request-a-poc/">درخواست اجرای پایلوت (PoC) با ویدئوی خودتان</a></p>`;
       return;
     }
     setMini(`<span>برآورد اولیه: <strong>${range(r.initial.low, r.initial.high)}</strong></span><span class="mini-go">جزئیات</span>`);
@@ -108,7 +111,8 @@
       ${r.notes.length ? `<ul class="res-notes">${r.notes.map((n) => `<li>${NOTES[n]}</li>`).join('')}</ul>` : ''}
       <p class="res-assume">فرض: دوربین‌ها در یک محل‌اند و تصویرشان از طریق شبکه در دسترس است. هزینه دوربین، کابل‌کشی، مالیات، سفر و یکپارچه‌سازی با سامانه‌های دیگر در این برآورد نیست.</p>
       <p class="res-disclaimer">این یک برآورد تقریبی است، نه پیش‌فاکتور نهایی.</p>
-      <button type="button" class="btn btn-primary btn-block" data-open-lead>درخواست پیش‌فاکتور دقیق</button>`;
+      <button type="button" class="btn btn-primary btn-block" data-open-lead>درخواست پیش‌فاکتور دقیق</button>
+      <p class="res-poc"><a href="${pocLink(r)}">ابتدا روی ویدئوی خودتان آزمایش کنید: درخواست PoC</a></p>`;
   }
 
   function summaryText() {
