@@ -1,5 +1,50 @@
 # CCAI website: implementation report
 
+## Phase 3: brand campaign "CCTV records. CCAI understands."
+
+Branch `feature/brand-campaign-cctv-ccai` (from `feature/content-expansion-usd-pricing`, so it can be merged after phase 2 without conflicts), 2026-12-15. **Local only: not pushed, not merged, not deployed.** No pricing or calculator code changed.
+
+| Touchpoint | Change |
+|---|---|
+| Home hero | Two-line tagline under the existing H1: «CCTV ضبط می‌کند؛» / «CCAI تحلیل می‌کند.» The CCTV line has a red "rec" dot; the CCAI line is cyan with a detection-frame mark. The H1, lead text, CTAs and meta tags are unchanged. |
+| Home `#ccai-campaign` (new) | Placed after "CCAI چیست" and before how-it-works, capabilities and use cases. Contents:<br>• H2 «نسل جدید نظارت تصویری را بشناسید», then the tagline and the explanation;<br>• a compact CCTV vs CCAI comparison, with the note that some CCTV systems already have analytics;<br>• a link to the capabilities page;<br>• the **warning-sign visual**. |
+| Warning-sign visual | **Scene:** original SVG (`assets/img/ccai-campaign-scene.svg`, 4.6 KB, 1.5 KB gzipped) showing an entrance, a wall camera, its field of view, a monitored floor zone, a person in a detection frame and a REC/ANALYZING overlay. The only text in the image is short English labels.<br>**Sign:** real HTML text in Vazirmatn, so the Persian is exactly right:<br>• header band "CCAI · AI-Powered Video Surveillance";<br>• «این مکان مجهز به CCAI می‌باشد.»;<br>• «مراقب باشید!» in a cyan label;<br>• «اینجا دوربین‌ها فقط تصویر نمی‌گیرند؛ هوشمندانه تحلیل می‌کنند.»<br>A navy/cyan striped frame echoes the familiar CCTV warning sign.<br>**Layout:** when the figure is at least 520 px wide (CSS container query), the sign hangs on the wall under the camera. Below that width (mobile) it sits under the scene at full readable size.<br>**Caption:** "conceptual campaign image; not a real place or project". |
+| Existing comparison table | Added a one-line note: "traditional" means record-only, and some modern CCTV systems also have analytics. |
+| Footer (all pages) | English signature "CCTV records. CCAI understands." |
+| About | One paragraph explaining the slogan, plus a «شعار» row in the info table. |
+| Organization JSON-LD | `slogan` (a standard schema.org property), from `site.mjs → slogan`. |
+| llms.txt | One key-fact line: the tagline and what it means (records vs analyses configured events). |
+
+Single source of the slogan: `_src/content/site.mjs → slogan.en / slogan.fa`.
+
+**Tests run (local):**
+- `npm run build`: 53 pages. `npm test`: 45 passed (the pricing engine is untouched). `npm run check`: all checks passed.
+- **Screenshots** at 1440, 820 and 390 px:
+  - no horizontal overflow; Vazirmatn loaded;
+  - sign main text 17.7 px (desktop), 20.7 px (tablet), 18.3 px (mobile);
+  - no console errors from the new section.
+  - The only error is the existing hero `banner.mp4` request, which the local preview server answers badly.
+- **Lighthouse, homepage:**
+  - mobile: 94 / 100 / 100 / 100, CLS 0;
+  - desktop: 99–100 performance over 3 runs (one earlier run gave 91, from run-to-run variance), 100 / 100 / 100, CLS 0.
+- **Keyboard:** the section adds one link and no other interactive elements. Motion uses only the existing `.reveal` fade, which respects `prefers-reduced-motion`.
+- **Not tested:** real phones, Safari, Firefox, screen readers.
+
+**Screenshots:** `screenshots/brand/`:
+- hero-desktop, hero-mobile;
+- campaign-desktop, campaign-tablet, campaign-mobile-view1 and view2;
+- full-mobile.jpg;
+- about-desktop, footer-desktop.
+
+**Owner to confirm:** see VERIFICATION-NEEDED E1–E4.
+
+**Possible follow-ups (not done):**
+- a print-ready sign file (PDF/SVG with outlined Persian text) for real signage, brochures and exhibitions;
+- an Open Graph share image using the campaign;
+- English page copy when `/en/` is built.
+
+---
+
 ## Phase 2: content expansion, GEO and USD pricing calculator
 
 Branch `feature/content-expansion-usd-pricing` (from `redesign-seo-geo` @ cfbc1c4), 2026-12-15. **Not pushed, not merged, not deployed.** Production (`main`, 65fc06b) and the live site are untouched.

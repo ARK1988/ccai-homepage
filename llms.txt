@@ -5,6 +5,7 @@
 > CCAI (هوش مصنوعی مداربسته) سامانه‌ای برای تحلیل هوشمند تصاویر دوربین‌های مداربسته با هوش مصنوعی و بینایی ماشین است. CCAI به دوربین‌ها و دستگاه‌های ضبط موجود متصل می‌شود، تصاویر را در محل مشتری پردازش می‌کند و رخدادهای مهم را به‌صورت لحظه‌ای و از ویدیوهای ضبط‌شده تشخیص می‌دهد.
 
 Key facts (as published on cc-ai.ir):
+- Brand tagline: "CCTV records. CCAI understands." (Persian: «CCTV ضبط می‌کند؛ CCAI تحلیل می‌کند.»). Meaning: a conventional CCTV system records video; CCAI analyses the video streams and detects the events configured for each project.
 - Current capabilities: object detection and classification, face detection and recognition (including facial expression), license plate recognition (ANPR/LPR), pose estimation (fall detection, fights, specific gestures), image segmentation, restricted-zone/intrusion detection, real-time alerts, historical (recorded) video analysis, reporting.
 - Project-based applications (require per-site data and tuning): PPE/helmet detection, defined suspicious-behaviour scenarios, traffic and vehicle analytics, visual defect detection, custom events.
 - Not part of the announced feature set (feasibility review only): fire and smoke detection, people/queue counting, vehicle counting, general anomaly detection, line crossing, loitering, abandoned-object detection.

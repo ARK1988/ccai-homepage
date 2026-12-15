@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420">
+  <!-- CCAI awareness campaign: conceptual scene (original artwork, no real location). The warning sign is rendered in HTML on top of this image. -->
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#143e67"/><stop offset="1" stop-color="#0a2a4a"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08203a"/><stop offset="1" stop-color="#041121"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11446c"/><stop offset=".55" stop-color="#0a2a4a"/><stop offset="1" stop-color="#061a2f"/></linearGradient>
+    <linearGradient id="cone" x1="415" y1="99" x2="140" y2="380" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22c7e6" stop-opacity=".38"/><stop offset="1" stop-color="#22c7e6" stop-opacity=".03"/></linearGradient>
+    <radialGradient id="lamp" cx=".5" cy="0" r=".8"><stop offset="0" stop-color="#7fe1f3" stop-opacity=".22"/><stop offset="1" stop-color="#7fe1f3" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vig" cx=".45" cy=".45" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+  </defs>
+
+  <rect width="600" height="330" fill="url(#wall)"/>
+  <g stroke="#fff" stroke-opacity=".045" stroke-width="2">
+    <path d="M75 0v330M150 0v330M300 0v330M375 0v330M450 0v330M525 0v330"/>
+    <path d="M0 165h600"/>
+  </g>
+  <rect y="330" width="600" height="90" fill="url(#floor)"/>
+  <path d="M0 330h600" stroke="#7fe1f3" stroke-opacity=".18" stroke-width="2"/>
+  <g stroke="#fff" stroke-opacity=".05"><path d="M300 330 -60 420M300 330 120 420M300 330 300 420M300 330 480 420M300 330 660 420"/></g>
+
+  <!-- entrance -->
+  <rect x="40" y="86" width="250" height="14" rx="3" fill="#1b4a78"/>
+  <rect x="48" y="100" width="234" height="3" fill="#7fe1f3" opacity=".7"/>
+  <rect x="30" y="103" width="270" height="160" fill="url(#lamp)"/>
+  <rect x="70" y="106" width="190" height="224" fill="url(#glass)" stroke="#2b5f91" stroke-width="5"/>
+  <path d="M165 106v224" stroke="#2b5f91" stroke-width="4"/>
+  <path d="M80 300 150 116h22L102 300z" fill="#fff" opacity=".05"/>
+  <rect x="152" y="206" width="5" height="44" rx="2" fill="#7fe1f3" opacity=".55"/>
+  <rect x="173" y="206" width="5" height="44" rx="2" fill="#7fe1f3" opacity=".55"/>
+
+  <!-- camera field of view -->
+  <path d="M415 99 30 330 300 410z" fill="url(#cone)"/>
+
+  <!-- monitored zone on the floor -->
+  <path d="M44 342h252l26 58H14z" fill="#22c7e6" fill-opacity=".07" stroke="#22c7e6" stroke-opacity=".75" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="26" y="393" fill="#7fe1f3" font-family="Consolas, Menlo, monospace" font-size="11" letter-spacing="1">ZONE A</text>
+
+  <!-- person (silhouette) -->
+  <circle cx="205" cy="232" r="15" fill="#03101d" stroke="#7fe1f3" stroke-opacity=".35"/>
+  <path d="M181 262q0-14 24-14t24 14l4 62h-10l-2 46h-10l-3-40h-6l-3 40h-10l-2-46h-10z" fill="#03101d" stroke="#7fe1f3" stroke-opacity=".35"/>
+
+  <!-- detection overlay -->
+  <g fill="none" stroke="#22c7e6" stroke-width="3" stroke-linecap="round">
+    <path d="M168 225v-18h18M224 207h18v18M242 361v18h-18M186 379h-18v-18"/>
+  </g>
+  <rect x="168" y="186" width="104" height="18" rx="3" fill="#22c7e6"/>
+  <text x="174" y="199" fill="#051526" font-family="Consolas, Menlo, monospace" font-size="10.5" font-weight="700">PERSON · ZONE A</text>
+
+  <!-- HUD -->
+  <circle cx="26" cy="24" r="5" fill="#ff5a5a"/>
+  <text x="37" y="28" fill="#ffb4b4" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="1">REC</text>
+  <text x="78" y="28" fill="#7fe1f3" font-family="Consolas, Menlo, monospace" font-size="12" letter-spacing="1">CCAI · ANALYZING</text>
+
+  <!-- camera on wall bracket -->
+  <rect x="518" y="38" width="18" height="38" rx="4" fill="#1b4a78"/>
+  <path d="M522 57h-31" stroke="#1b4a78" stroke-width="7" stroke-linecap="round"/>
+  <g transform="translate(470 70) rotate(-28)">
+    <rect x="-72" y="-22" width="98" height="9" rx="4" fill="#c7d3e0"/>
+    <rect x="-62" y="-15" width="86" height="31" rx="9" fill="#e9eff6"/>
+    <rect x="-62" y="5" width="86" height="11" rx="5" fill="#d3dde8"/>
+    <circle cx="-62" cy="0" r="14" fill="#0a2a4a"/>
+    <circle cx="-62" cy="0" r="8" fill="#22c7e6"/>
+    <circle cx="-64.5" cy="-2.5" r="2.4" fill="#fff" opacity=".85"/>
+  </g>
+
+  <rect width="600" height="420" fill="url(#vig)"/>
+</svg>

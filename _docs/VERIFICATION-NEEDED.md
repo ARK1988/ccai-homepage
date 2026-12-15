@@ -50,3 +50,9 @@ Status legend on the site: **core** (stated on original site) · **project** (st
 - D1 Privacy policy (`/privacy/`) is a factual draft based on how the site works (no cookies/analytics, Google Forms, on-site video processing). Have it reviewed legally.
 - D2 Industry images are illustrative renders; the footer says so. Confirm none are customer footage.
 - D3 The demo videos (`/videos/*.mp4`): confirm CCAI has the right to publish them (some appear to show public crowds).
+
+## E. Brand campaign (phase 3)
+- E1 Approve the slogan as official brand copy: "CCTV records. CCAI understands." / «CCTV ضبط می‌کند؛ CCAI تحلیل می‌کند.». It appears in the hero, the campaign section, the footer, About, the Organization schema (`slogan`) and llms.txt.
+- E2 Approve the sign wording, used exactly as briefed: «این مکان مجهز به CCAI می‌باشد. مراقب باشید!». Optional editorial alternative: «…مجهز به CCAI است.» (many Persian style guides prefer «است» to «می‌باشد»).
+- E3 The campaign image is conceptual. If a real installation photo is used later, it needs the customer's written permission.
+- E4 Existing asset, not part of this change: the hero demo video `banner.mp4` shows a camera with a brand-like word printed on its body. It does not look like a real manufacturer, but please confirm it is acceptable under the "no hardware brand names" rule.
