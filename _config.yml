@@ -1,0 +1,7 @@
+# GitHub Pages (Jekyll) settings. All pages are prebuilt static HTML (no front matter),
+# so Jekyll only copies files. Folders starting with "_" (e.g. _src, _docs) are never published.
+exclude:
+  - package.json
+  - package-lock.json
+  - node_modules
+  - README.md
