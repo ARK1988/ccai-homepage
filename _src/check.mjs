@@ -1,0 +1,111 @@
+// Site QA: npm run check  — validates the built HTML in the repo root.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SKIP_DIRS = new Set(['node_modules', '.git', '_src', '_docs', 'images', 'videos', 'cc-ai.ir']);
+const LEGACY = new Set(['index-old.html', 'index-Main-copy.html', 'facedetection.html']);
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => {
+  if (e.isDirectory()) return SKIP_DIRS.has(e.name) ? [] : walk(path.join(d, e.name));
+  return e.name.endsWith('.html') ? [path.join(d, e.name)] : [];
+});
+const files = walk(root).filter((f) => !LEGACY.has(path.relative(root, f)));
+const errors = [], warnings = [];
+const err = (f, m) => errors.push(`${path.relative(root, f)}: ${m}`);
+const warn = (f, m) => warnings.push(`${path.relative(root, f)}: ${m}`);
+const get = (html, re) => (html.match(re) || [])[1];
+const titles = new Map(), descs = new Map();
+const external = new Set();
+const idsCache = new Map();
+
+const resolve = (href) => {
+  let p = decodeURIComponent(href.split('#')[0].split('?')[0]);
+  if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(root, p);
+  if (fs.existsSync(f) && fs.statSync(f).isFile()) return f;
+  return null;
+};
+const idsOf = (f) => {
+  if (!idsCache.has(f)) idsCache.set(f, new Set([...fs.readFileSync(f, 'utf8').matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
+  return idsCache.get(f);
+};
+
+for (const f of files) {
+  const html = fs.readFileSync(f, 'utf8');
+  const is404 = f.endsWith('404.html');
+  const title = get(html, /<title>([^<]*)<\/title>/);
+  const desc = get(html, /<meta name="description" content="([^"]*)"/);
+  const canonical = get(html, /<link rel="canonical" href="([^"]*)"/);
+  if (!title) err(f, 'missing <title>');
+  else {
+    if (titles.has(title)) err(f, `duplicate title with ${titles.get(title)}`); titles.set(title, f);
+    if (title.length > 75) warn(f, `long title (${title.length} chars)`);
+  }
+  if (!desc) err(f, 'missing meta description');
+  else {
+    if (descs.has(desc)) err(f, 'duplicate description'); descs.set(desc, f);
+    if (!is404 && (desc.length < 70 || desc.length > 200)) warn(f, `description length ${desc.length}`);
+  }
+  if (!is404) {
+    const rel = '/' + path.relative(root, f).replace(/\\/g, '/').replace(/index\.html$/, '');
+    if (canonical !== 'https://cc-ai.ir' + rel) err(f, `canonical mismatch: ${canonical} vs ${rel}`);
+  }
+  const h1s = (html.match(/<h1[\s>]/g) || []).length;
+  if (h1s !== 1) err(f, `${h1s} <h1> elements`);
+  if (!/<html lang="fa-IR" dir="rtl"/.test(html)) err(f, 'missing lang/dir');
+  for (const m of html.matchAll(/<img\b[^>]*>/g)) {
+    if (!/\salt="/.test(m[0])) err(f, `img without alt: ${m[0].slice(0, 80)}`);
+    if (!/\swidth="/.test(m[0]) || !/\sheight="/.test(m[0])) warn(f, `img without dimensions: ${m[0].slice(0, 80)}`);
+  }
+  // JSON-LD
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try {
+      const data = JSON.parse(m[1]);
+      const graph = data['@graph'] || [data];
+      const ids = new Set();
+      const collect = (o) => { if (Array.isArray(o)) return o.forEach(collect); if (o && typeof o === 'object') { if (o['@id'] && o['@type']) ids.add(o['@id']); Object.values(o).forEach(collect); } };
+      collect(graph);
+      const refs = JSON.stringify(graph).match(/"@id":"[^"]+"/g) || [];
+      for (const n of graph) if (!n['@type']) err(f, 'JSON-LD node without @type');
+      // every referenced @id that is local to this site should be defined in the graph or be a known page anchor
+      for (const r of refs) {
+        const id = r.slice(7, -1);
+        if (!ids.has(id) && id.startsWith('https://cc-ai.ir') && !/#(article|webpage|blog)$/.test(id)) warn(f, `JSON-LD reference not defined in page graph: ${id}`);
+      }
+    } catch (e) { err(f, 'invalid JSON-LD: ' + e.message); }
+  }
+  // Links & assets
+  for (const m of html.matchAll(/\s(?:href|src|data-src|srcset)="([^"]+)"/g)) {
+    for (const raw of m[1].split(',').map((s) => s.trim().split(' ')[0])) {
+      if (!raw || raw.startsWith('mailto:') || raw.startsWith('tel:') || raw.startsWith('data:')) continue;
+      if (/^https?:\/\//.test(raw)) {
+        if (raw.startsWith('https://cc-ai.ir')) { const local = raw.replace('https://cc-ai.ir', '') || '/'; if (!resolve(local)) err(f, `broken absolute link ${raw}`); }
+        else external.add(raw);
+        continue;
+      }
+      if (raw.startsWith('#')) { if (raw.length > 1 && !idsOf(f).has(raw.slice(1))) err(f, `missing anchor ${raw}`); continue; }
+      if (!raw.startsWith('/')) { err(f, `relative URL (use root-relative): ${raw}`); continue; }
+      const target = resolve(raw);
+      if (!target) { err(f, `broken link ${raw}`); continue; }
+      const hash = raw.split('#')[1];
+      if (hash && target.endsWith('.html') && !idsOf(target).has(hash)) err(f, `missing anchor ${raw}`);
+    }
+  }
+}
+
+// Sitemap
+const sm = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+const smUrls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+for (const u of smUrls) if (!resolve(u.replace('https://cc-ai.ir', '') || '/')) errors.push(`sitemap: missing ${u}`);
+const indexable = files.filter((f) => !/noindex/.test(fs.readFileSync(f, 'utf8').match(/<meta name="robots" content="([^"]*)"/)?.[1] || ''));
+if (smUrls.length !== indexable.length) errors.push(`sitemap has ${smUrls.length} URLs but ${indexable.length} indexable pages`);
+const robots = fs.readFileSync(path.join(root, 'robots.txt'), 'utf8');
+if (/Disallow:\s*\/\s*$/m.test(robots)) errors.push('robots.txt disallows everything');
+if (!/Sitemap: https:\/\/cc-ai\.ir\/sitemap\.xml/.test(robots)) errors.push('robots.txt missing sitemap');
+
+console.log(`Checked ${files.length} pages, ${smUrls.length} sitemap URLs.`);
+console.log(`External links (${external.size}):\n  ` + [...external].join('\n  '));
+if (warnings.length) console.log(`\nWarnings (${warnings.length}):\n  ` + warnings.join('\n  '));
+if (errors.length) { console.log(`\nERRORS (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
+console.log('\nAll checks passed.');
