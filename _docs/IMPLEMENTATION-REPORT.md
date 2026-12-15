@@ -1,6 +1,67 @@
-# CCAI website redesign — implementation report
+# CCAI website: implementation report
 
-Branch: `redesign-seo-geo` · Date: 2026-12-15 · Production (`main`) untouched.
+## Phase 2: content expansion, GEO and USD pricing calculator
+
+Branch `feature/content-expansion-usd-pricing` (from `redesign-seo-geo` @ cfbc1c4), 2026-12-15. **Not pushed, not merged, not deployed.** Production (`main`, 65fc06b) and the live site are untouched.
+
+New docs: [CONTENT-ARCHITECTURE](CONTENT-ARCHITECTURE.md), [PRICING-MODEL](PRICING-MODEL.md), [PRICING-VERIFICATION](PRICING-VERIFICATION.md). Key screenshots are in [screenshots/](screenshots/).
+
+### P2.1 What changed
+
+| Area | Change |
+|---|---|
+| Pages | 27 → **52 indexable** (+404).<br>• Capabilities: 9 new pages, 15 in total.<br>• Use cases: hub + 8 pages, all new.<br>• Industries: 3 new (warehouses, oil-gas, critical-infrastructure).<br>• Calculator: `/pricing-calculator/` is new.<br>• Knowledge base: 3 new technical articles. |
+| Capability pages | 12-section template: problem, scenarios, alerts table, camera/DORI requirements, Edge/Core deployment, limitations, use cases, visible FAQ + FAQPage schema. |
+| Industry pages | Added use cases, cameras, architecture, technical notes, pilot *ideas* (not claimed projects), FAQ schema and a calculator CTA. |
+| Pricing | All rial/toman prices and the 3 packages are removed. `/pricing/` now shows:<br>• the owner-provided USD hardware table;<br>• the Edge/Core/Hybrid cards;<br>• the **full feature table** (19 events × 4 hardware tiers, with status);<br>• included/excluded lists;<br>• worked examples computed by the engine;<br>• FAQ. |
+| Calculator | Inputs:<br>• 1–48 cameras;<br>• architecture: Edge / Core / Hybrid (Hybrid also takes the number of edge channels);<br>• 19 multi-select events in 6 groups, always visible;<br>• an optional description.<br><br>Results:<br>• A: hardware;<br>• B: software range;<br>• C: initial total;<br>• D: support;<br>• E: assumptions/notes, plus a "how is this calculated" breakdown.<br><br>Behaviour:<br>• Above 48 cameras it shows a custom-assessment message and no price.<br>• On mobile, a mini-bar at the bottom shows the live estimate.<br>• The estimate is shown before any contact details are requested. |
+| Lead capture | Opens the existing Google Form **pre-filled** (name, phone, company, cameras, events, summary + email in notes). The visitor submits it on Google.<br>• No backend, no secrets, no fake success message: the page says the request is not yet sent. |
+| Config | One file: `_src/content/pricing.mjs`. One engine: `assets/js/estimate.js`, shared by browser and tests. |
+| Nav | Header items:<br>• قابلیت‌ها<br>• راهکارها<br>• صنایع<br>• فناوری<br>• قیمت<br>• برآورد هزینه<br>• دانشنامه<br>• درباره ما<br>• تماس<br><br>FAQ moved to the footer. |
+| GEO | `llms.txt` gains key facts with USD prices (generated from config), architectures, a status legend and a Use cases group. Also updated: `llms-full.txt`, the sitemap (52 URLs) and RSS (7 items). New schema types: Product/Offer, SoftwareApplication, WebApplication, Service. |
+| QA tooling | `npm test`: pricing engine, 45 assertions.<br>`npm run check` additionally fails on:<br>• hardware manufacturer/model names in published files;<br>• rial/toman;<br>• FAQ schema questions not visible on the page;<br>• an unreplaced cache-bust placeholder. |
+
+No change to: `CNAME`, `_config.yml`, `robots.txt` policy, DNS, Cloudflare or hosting.
+
+### P2.2 Tests actually executed (local, 2026-12-15)
+
+| Test | Result |
+|---|---|
+| `npm run build` | 53 pages (52 indexable) |
+| `npm test` (engine unit tests) | **45 passed, 0 failed**. Covers:<br>• Edge 1/4/5/8/9/16/17 tier selection;<br>• Core 1/16/30/48;<br>• Hybrid (mixed, all-edge Core-optional, invalid edge count);<br>• >48 gives quote;<br>• 0 / empty / 2.5 / no events / no architecture give errors;<br>• volume bands monotonic;<br>• event discount;<br>• uncertainty margin;<br>• project minimum;<br>• support = 12% of initial;<br>• worked examples. |
+| `npm run check` | All checks passed.<br>Negative test: an injected "Jetson", "تومان" and a hidden FAQ question were each caught, then reverted. |
+| Browser E2E (Chrome headless via the DevTools protocol, scratch script) | **48 passed, 0 failed**. Covers:<br>• the same capacity cases in the real UI;<br>• 49 cameras shows a custom-assessment message and no price;<br>• invalid inputs show errors;<br>• Hybrid states;<br>• all 19 events stay visible after every architecture/camera change;<br>• select-all / clear;<br>• keyboard: Tab, arrows between architecture radios, Space on checkboxes;<br>• the lead form is hidden until requested, then validated;<br>• the pre-fill URL contains the values, and the status says "not sent yet";<br>• no horizontal overflow at 1440 / 820 / 390 px;<br>• no console errors. |
+| Google Form pre-fill | The generated pre-fill URL was fetched; all five values were present in the form. |
+| Screenshots | Desktop and mobile screenshots of the calculator, pricing, a use case, the use-case hub, fire/smoke, oil-gas, home and technology: no overflow, no console errors. The only aborted request was the known lazy `banner.mp4` on home. |
+| Lighthouse (local, mobile / desktop: perf · a11y · BP · SEO) | • `/pricing-calculator/`: mobile 93–97 · 100 · 100 · 100; desktop 100 · 100 · 100 · 100.<br>• `/pricing/`: mobile 99 · 100 · 100 · 100; desktop 100 · 100\* · 100 · 100.<br>• `/use-cases/workplace-safety/`: mobile 96 · 100 · 100 · 100; desktop 100.<br>• CLS 0 on all pages. |
+| Brand-name / rial scan | 0 matches in all published files (enforced by `npm run check`). |
+
+\* The desktop a11y score was 98 on the first run, because of heading order. Fixed by adding an H2; the mobile re-run then scored 100. Desktop was not re-run.
+
+Not tested: real phones, Safari/Firefox, screen readers (only keyboard and ARIA checks were done), and production behaviour behind Cloudflare.
+
+### P2.3 Deployment (unchanged approach)
+
+Same as §3 below: review the branch, then merge to `main`; GitHub Pages serves the committed HTML.
+- Before merging, resolve [PRICING-VERIFICATION.md](PRICING-VERIFICATION.md). At minimum: P1–P8, S2, Q4–Q6, F1–F3.
+- `/pricing/` changed URL content (USD instead of packages). There are no redirects to add.
+
+### P2.4 Outstanding owner questions (summary)
+
+1. Approve or adjust the software rates, complexity weights, multi-event discount, volume bands, hybrid factor, $500 minimum and range margins (P1–P8).
+2. Approve the 12% annual support rate and define what support covers (S2, S3).
+3. Confirm the >16 Edge rule and whether multiple small units may be quoted when cheaper (Q4).
+4. Confirm the Hybrid assumptions and real capacity under multi-event load (Q5–Q7).
+5. Confirm real-time alerts in every configuration (the old Basic package lacked them), the 3 new feasibility events, and all capability statuses (F1–F3).
+6. Confirm installation is included, the excluded-items list, payment currency, tax wording and quote validity (F4, F5, C1–C3).
+7. Google Form: add an Email field and make Phone optional (L2, L3).
+8. Earlier items in [VERIFICATION-NEEDED.md](VERIFICATION-NEEDED.md) remain open: email, social profiles, legal name, capability evidence, privacy review.
+
+---
+
+## Phase 1: redesign (previous branch `redesign-seo-geo`)
+
+Branch: `redesign-seo-geo`, 2026-12-15. Production (`main`) untouched. Section numbers below refer to phase 1. Where phase 2 changed something (packages → USD pricing; old `/pricing/` content), phase 2 takes precedence.
 
 Related docs: [AUDIT](AUDIT.md) · [SEO/GEO strategy](SEO-GEO-STRATEGY.md) · [Verification needed](VERIFICATION-NEEDED.md) · [AI visibility eval](AI-VISIBILITY-EVAL.md)
 
@@ -48,7 +109,7 @@ Image weight: industry scenes 1.4–2.2 MB PNG → 20–65 KB WebP (640w) / 54�
 ## 3. Deployment (GitHub Pages — no infrastructure change)
 
 1. Review the branch: `git checkout redesign-seo-geo && npm ci && npm run serve` → http://localhost:4000.
-2. Resolve the high-priority items in `VERIFICATION-NEEDED.md` (A1 prices, B1–B5 capabilities). Edit `_src/content/site.mjs` / page files → `npm run build && npm run check`.
+2. Resolve the high-priority items in `VERIFICATION-NEEDED.md` (B1–B5 capabilities) and `PRICING-VERIFICATION.md`. Edit `_src/content/site.mjs` / page files → `npm run build && npm run check`.
 3. Push the branch and open a PR into `main`. Merging deploys (Pages serves `main` root as today). `CNAME` is unchanged.
 4. After deploy:
    - Purge Cloudflare cache (or wait ~10 min; Pages sets `max-age=600`).
