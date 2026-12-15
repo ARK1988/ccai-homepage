@@ -28,7 +28,7 @@ function indPage({ slug, title, description, lead, challenges, data, events, val
       <h1>${title.split(' | ')[0]}</h1>
       <p class="lead">${lead}</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="/demo/">درخواست دمو و مشاوره ${icon('arrow')}</a>
+        <a class="btn btn-primary" href="/demo/">درخواست دمو ${icon('arrow')}</a>
         <a class="btn btn-ghost" href="/pricing-calculator/">برآورد هزینه</a>
       </div>
     </div>

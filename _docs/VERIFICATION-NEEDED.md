@@ -56,3 +56,10 @@ Status legend on the site: **core** (stated on original site) · **project** (st
 - E2 Approve the sign wording, used exactly as briefed: «این مکان مجهز به CCAI می‌باشد. مراقب باشید!». Optional editorial alternative: «…مجهز به CCAI است.» (many Persian style guides prefer «است» to «می‌باشد»).
 - E3 The campaign image is conceptual. If a real installation photo is used later, it needs the customer's written permission.
 - E4 Existing asset, not part of this change: the hero demo video `banner.mp4` shows a camera with a brand-like word printed on its body. It does not look like a real manufacturer, but please confirm it is acceptable under the "no hardware brand names" rule.
+
+## F. Request a Demo form (Google Forms)
+See `DEMO-FORM-SETUP.md` and `DEMO-FORM-SPECIFICATION.md`.
+- F1 Create the demo Google Form in the CCAI Google account from the specification, then paste its `…/viewform` link into `demoForm` in `_src/content/site.mjs`. Until then, /demo/ keeps using the existing order form.
+- F2 Approve the form wording: consents, the optional video-link help text, and the confirmation message (no response-time promise, no free demo or PoC promise).
+- F3 Legal review of the privacy policy (D1). The form's privacy checkbox links to `/privacy/`, which goes live only with the redesign.
+- F4 Choose who receives the form's response notifications (the Google account that owns the form).

@@ -26,6 +26,12 @@ export const site = {
   // Field entry IDs read from the public form on 2026-12-15. If the form is edited, re-check them.
   orderFormBase: 'https://docs.google.com/forms/d/e/1FAIpQLSdR6o1UemzYiCWYuXqNb71hiKBjdGN9dy5qCgPms7ulKyF4gg/viewform',
   orderFormFields: { name: 'entry.270332419', phone: 'entry.1467213912', company: 'entry.1525645471', cameras: 'entry.1593534798', events: 'entry.1776598856', notes: 'entry.1336947431' },
+  // Request a Demo form (Google Forms): the ONE place to connect it. See _docs/DEMO-FORM-SETUP.md.
+  // Create the form from _docs/DEMO-FORM-SPECIFICATION.md, then paste its public link between the quotes,
+  // in the form  https://docs.google.com/forms/d/e/<form id>/viewform
+  // Empty (the default): /demo/ embeds nothing and keeps linking to the existing order form above.
+  // A malformed link stops the build. DEMO_FORM_URL in the environment overrides it for a local preview only.
+  demoForm: process.env.DEMO_FORM_URL || '',
   logo: '/assets/img/logo-512.png',
   ogImage: '/assets/img/og-ccai.jpg',
   buildDate: '2026-12-15',

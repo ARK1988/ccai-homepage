@@ -74,7 +74,7 @@ export const statusLegend = () => `<div class="legend" role="note"><strong>را�
   <span>${badge('project')} برای هر محیط نیازمند جمع‌آوری داده و تنظیم مدل است</span>
   <span>${badge('feasibility')} جزو قابلیت‌های اعلام‌شده نیست؛ بر اساس نیاز پروژه بررسی می‌شود</span></div>`;
 
-export const cta = ({ title = 'آماده‌اید دوربین‌های مداربسته خود را هوشمند کنید؟', text = 'شرایط محل، تعداد دوربین‌ها و رخدادهایی را که برایتان مهم است بگویید تا کارشناسان CCAI راهکار مناسب را بررسی و پیشنهاد کنند.', primary = ['درخواست دمو و مشاوره', '/demo/'], secondary = ['برآورد هزینه پروژه', '/pricing-calculator/'] } = {}) => `
+export const cta = ({ title = 'آماده‌اید دوربین‌های مداربسته خود را هوشمند کنید؟', text = 'شرایط محل، تعداد دوربین‌ها و رخدادهایی را که برایتان مهم است بگویید تا کارشناسان CCAI راهکار مناسب را بررسی و پیشنهاد کنند.', primary = ['درخواست دمو', '/demo/'], secondary = ['برآورد هزینه پروژه', '/pricing-calculator/'] } = {}) => `
 <section class="section tight" aria-label="درخواست دمو">
   <div class="container">
     <div class="cta-band reveal">

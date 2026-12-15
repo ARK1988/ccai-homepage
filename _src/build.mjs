@@ -107,7 +107,7 @@ const footer = () => `
           <li><a href="/technology/">فناوری و معماری</a></li>
           <li><a href="/pricing/">قیمت</a></li>
           <li><a href="/pricing-calculator/">محاسبه‌گر برآورد هزینه</a></li>
-          <li><a href="/demo/">درخواست دمو و مشاوره</a></li>
+          <li><a href="/demo/">درخواست دمو</a></li>
           <li><a href="/blog/">دانشنامه</a></li>
           <li><a href="/faq/">پرسش‌های متداول</a></li>
           <li><a href="/privacy/">حریم خصوصی</a></li>
@@ -186,7 +186,8 @@ ${(p.scripts || []).map((n) => `<script type="module" src="/assets/js/${n}.js?v=
 
 // Cache-busting versions from file contents
 import crypto from 'node:crypto';
-const hash = (f) => crypto.createHash('md5').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 8);
+// Hash with normalised line endings so a Windows (CRLF) checkout builds the same output as Linux.
+const hash = (f) => crypto.createHash('md5').update(fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
 const CSS_VER = hash('assets/css/site.css');
 const JS_VER = hash('assets/js/site.js');
 const ENGINE_VER = hash('assets/js/estimate.js');
