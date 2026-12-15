@@ -1,6 +1,6 @@
 # CCAI pricing model (USD)
 
-Status: **everything is PROPOSED.** Hardware: reference prices of industrial edge AI computers (Dec 2026, [INDUSTRIAL-HARDWARE-REFERENCE.md](INDUSTRIAL-HARDWARE-REFERENCE.md)), no markup set, capacities are engineering estimates. Software rates, weights, margins and the support rate: see [PRICING-VERIFICATION.md](PRICING-VERIFICATION.md). Open decisions: [VERIFICATION-NEEDED.md](VERIFICATION-NEEDED.md) §G.
+Status: **everything is PROPOSED.** Hardware: reference prices of industrial edge AI computers (Dec 2026, [INDUSTRIAL-HARDWARE-REFERENCE.md](INDUSTRIAL-HARDWARE-REFERENCE.md)) plus shipping, customs duty, VAT and importer margin (owner-provided rates); capacities are engineering estimates. Software rates, weights, margins and the support rate: see [PRICING-VERIFICATION.md](PRICING-VERIFICATION.md). Open decisions: [VERIFICATION-NEEDED.md](VERIFICATION-NEEDED.md) §G.
 Config version: `2026-12-15`. Private document: `_docs/` is not published.
 
 All numbers live in **one file**, `_src/content/pricing.mjs`. These all read that file and update together after `npm run build`:
@@ -34,17 +34,31 @@ Four price layers are kept apart:
 | Layer | Where | Public? |
 |---|---|---|
 | 1. Hardware acquisition reference cost | `hardwareTiers[].referenceCost` — manufacturer list price, USD, excluding VAT/sales tax, shipping and duty | No (stripped by `publicPricing()`) |
-| 2. CCAI indicative hardware price | `price` = referenceCost × (1 + `hardwarePolicy.markup`), rounded up to $10 | Yes |
+| 2. CCAI indicative hardware price | `price` = referenceCost × landed-cost stack below, rounded up to $10 | Yes (the stack itself is not shown) |
 | 3. Software licence | `software` block, unchanged, independent of hardware | Yes |
 | 4. Installation / deployment services | Not separately priced; listed as included in `included`. No separate rate exists or was invented | — |
 
-**Markup: not set** (`markup: null`, `markupStatus: 'awaiting-owner-approval'`). Until the owner sets one, layer 2 equals layer 1, and the site labels the price «قیمت مرجع سخت‌افزار» with a note that shipping, customs, tax and supply costs are excluded (`pricing.hardwarePriceBasis = 'reference'`).
+Landed-cost stack (`hardwarePolicy.landedCost`, each step on the running total):
+
+| Step | Rate | Basis | Source |
+|---|---|---|---|
+| Reference cost | — | Manufacturer list price, USD, excl. tax / shipping / duty | Catalogue, 2026-12-15 |
+| + Shipping and insurance | 15% | Reference cost → CIF value | Owner, 2026-12-15 |
+| + Customs duty (incl. 1% Red Crescent levy) | 15% | CIF | Owner, 2026-12-15 (cautious end of the 4–15% range reported for HS 8471 in 1405; **customs broker to confirm** the rate for HS 8471.50) |
+| + VAT | 10% | CIF + duty → landed cost | 1405 budget circular as reported (one source says 12%; recheck yearly) |
+| + Importer margin | 15% | Landed cost | Owner, 2026-12-15 |
+| + Extra CCAI markup | none | — | `markup: null`; not requested |
+| Rounding | up to $10 | — | — |
+
+Total factor: 1.15 × 1.15 × 1.10 × 1.15 = **1.6729625**.
+
+The site states that hardware prices include international shipping, customs duty, VAT and the importer margin (`pricing.hardwarePriceBasis = 'landed'`, `hardwareFa.basisNote`). The individual rates are not published.
 
 | Unit | Generic category | Channels | Reference | Indicative price | Previous (owner-provided) | Public spec |
 |---|---|---|---|---|---|---|
-| Edge S | Compact Industrial Edge Unit | 1–4 (estimate) | HW-REF-03 | $999 | $650 | Fanless industrial computer, 8 GB, 128 GB SSD, 2× GbE |
-| Edge M | Industrial Edge AI Computer | 5–8 (estimate) | HW-REF-04 | $1,299 | $1,800 | Fanless industrial computer, 8 GB, 128 GB SSD, 2× GbE |
-| Edge L | High-Performance Industrial Edge Unit | 9–16 (estimate) | HW-REF-05 | $1,749 | $3,500 | Fanless industrial computer, 16 GB, 128 GB SSD, 2× GbE |
+| Edge S | Compact Industrial Edge Unit | 1–4 (estimate) | HW-REF-03 ($999) | $1,680 | $650 | Fanless industrial computer, 8 GB, 128 GB SSD, 2× GbE |
+| Edge M | Industrial Edge AI Computer | 5–8 (estimate) | HW-REF-04 ($1,299) | $2,180 | $1,800 | Fanless industrial computer, 8 GB, 128 GB SSD, 2× GbE |
+| Edge L | High-Performance Industrial Edge Unit | 9–16 (estimate) | HW-REF-05 ($1,749) | $2,930 | $3,500 | Fanless industrial computer, 16 GB, 128 GB SSD, 2× GbE |
 | Core | Central AI Processing Unit | project | — | project-dependent | $7,500 | Rack server or several processing units, sized per project |
 
 Per-tier metadata in `internal`: `sourceRef`, `alternatives`, `verifiedOn`, `pricingStatus`, `ownerApproval`, `engineeringValidation`, `previousPrice`. Product names live only in the internal reference document. No manufacturer, chip, GPU or model name appears anywhere public; `npm run check` fails the build if a banned name appears in a published file, or if the embedded calculator config contains internal data.
@@ -53,7 +67,7 @@ Per-tier metadata in `internal`: `sourceRef`, `alternatives`, `verifiedOn`, `pri
 
 **Edge, 1–16 cameras.** The calculator picks the single tier whose range contains the camera count. The ranges are **engineering estimates**: they assume analysis streams of at most 1080p and must be benchmarked on the selected events (see the capacity matrix in the reference document). The site says so wherever capacities appear.
 
-**Edge, more than 16 cameras.** It uses as many Edge L units as needed, then the smallest tier that fits the remainder. Example: 17 cameras → Edge L + Edge S = $2,748. The page shows a "multi-edge" note saying that the split across units is confirmed in the technical assessment.
+**Edge, more than 16 cameras.** It uses as many Edge L units as needed, then the smallest tier that fits the remainder. Example: 17 cameras → Edge L + Edge S = $4,610. The page shows a "multi-edge" note saying that the split across units is confirmed in the technical assessment.
 
 **Advanced events.** When any "advanced" event is selected and cameras are processed at the edge, the result shows an engineering-review note. The hardware price is **not** adjusted: there is no evidence for any factor, and hidden adjustments are not allowed.
 
@@ -113,13 +127,13 @@ The first 6 months are included. After that, support costs **12% per year of the
 
 | Scenario | Hardware | HW cost | Rate per channel | Effective channels | Software | Initial value | Support per year (after month 6) |
 |---|---|---|---|---|---|---|---|
-| 1 camera, Edge, object detection | 1× Edge S | $999 | $125 | 1.0 | $500–$600 (minimum) | $1,499–$1,599 | $180–$190 |
-| 4 cameras, Edge, intrusion + object | 1× Edge S | $999 | $160 | 4.0 | $580–$770 | $1,579–$1,769 | $190–$210 |
-| 8 cameras, Edge, face + LPR + intrusion | 1× Edge M | $1,299 | $315 | 8.0 | $2,270–$3,020 | $3,569–$4,319 | $430–$520 |
-| 17 cameras, Edge, intrusion + LPR | 1× Edge L + 1× Edge S | $2,748 | $195 | 16.0 | $2,810–$3,740 | $5,558–$6,488 | $670–$780 |
-| 20 cameras, Hybrid (12 edge / 8 core), intrusion + face | 1× Edge L + 1× Core | $1,749 + Core (project) | $245 | 18.4 | $4,460–$5,950 | $6,209–$7,699 excl. Core | $750–$920 excl. Core |
+| 1 camera, Edge, object detection | 1× Edge S | $1,680 | $125 | 1.0 | $500–$600 (minimum) | $2,180–$2,280 | $260–$270 |
+| 4 cameras, Edge, intrusion + object | 1× Edge S | $1,680 | $160 | 4.0 | $580–$770 | $2,260–$2,450 | $270–$290 |
+| 8 cameras, Edge, face + LPR + intrusion | 1× Edge M | $2,180 | $315 | 8.0 | $2,270–$3,020 | $4,450–$5,200 | $530–$620 |
+| 17 cameras, Edge, intrusion + LPR | 1× Edge L + 1× Edge S | $4,610 | $195 | 16.0 | $2,810–$3,740 | $7,420–$8,350 | $890–$1,000 |
+| 20 cameras, Hybrid (12 edge / 8 core), intrusion + face | 1× Edge L + 1× Core | $2,930 + Core (project) | $245 | 18.4 | $4,460–$5,950 | $7,390–$8,880 excl. Core | $890–$1,070 excl. Core |
 | 30 cameras, Core, intrusion + PPE + pose + historical | 1× Core | Core (project) | $371 | 26.4 | $8,810–$13,220 | $8,810–$13,220 excl. Core | $1,060–$1,590 excl. Core |
-| 48 cameras, Edge, intrusion | 3× Edge L | $5,247 | $125 | 39.2 | $4,410–$5,880 | $9,657–$11,127 | $1,160–$1,340 |
+| 48 cameras, Edge, intrusion | 3× Edge L | $8,790 | $125 | 39.2 | $4,410–$5,880 | $13,200–$14,670 | $1,580–$1,760 |
 | 48 cameras, Core, all 19 events | 1× Core | Core (project) | $1,218 | 39.2 | $42,970–$64,460 | $42,970–$64,460 excl. Core | $5,160–$7,740 excl. Core |
 
 Software licences are identical to the previous model; only hardware and totals changed.
@@ -132,8 +146,8 @@ Derivation for the 8-camera row:
 | Effective channels | 8 cameras, all in the ×1.0 band | 8.0 |
 | Midpoint | $315 × 8 | $2,520 |
 | Software range | ×0.9 and ×1.2 | $2,268–$3,024, rounded to $2,270–$3,020 |
-| Initial value | Software + Edge M $1,299 | $3,569–$4,319 |
-| Support | 12% of the initial value | $430–$520 per year |
+| Initial value | Software + Edge M $2,180 | $4,450–$5,200 |
+| Support | 12% of the initial value | $530–$620 per year |
 
 The last row (all 19 events) shows the model's upper extreme. Selecting every event on every camera is unrealistic. Owner question Q7 proposes a per-channel event cap.
 
@@ -165,5 +179,5 @@ The research covered public list prices and third-party price reports. Vendor pr
 
 1. Edit `_src/content/pricing.mjs`. If a change affects the worked examples, update the expected values in `_src/test-estimate.mjs`.
 2. Run `npm run build && npm test && npm run check`.
-3. Hardware: when the owner approves a markup, set `hardwarePolicy.markup` (and `markupStatus`); prices are recomputed and the site switches from «قیمت مرجع» to CCAI prices automatically. Update `referenceCost` / `internal.verifiedOn` after re-checking the reference pages; update the test constants `S/M/L` in `_src/test-estimate.mjs`.
+3. Hardware: change the rates in `hardwarePolicy.landedCost` (or set an extra `markup`); prices are recomputed everywhere. Update `referenceCost` / `internal.verifiedOn` after re-checking the reference pages; update the test constants `S/M/L` in `_src/test-estimate.mjs`.
 4. When software and support rates are approved, change `approval.software` and `approval.support` to `'owner-approved'`. Then review the "proposed" disclaimer wording in `pricing-pages.mjs`.

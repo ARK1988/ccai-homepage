@@ -6,8 +6,9 @@
 //
 // status:
 //   hardware         -> PROPOSED (Dec 2026): reference costs taken from list prices of industrial
-//                       edge AI computers (_docs/INDUSTRIAL-HARDWARE-REFERENCE.md); markup, tiers and
-//                       channel capacities await owner / engineering approval. The previous
+//                       edge AI computers (_docs/INDUSTRIAL-HARDWARE-REFERENCE.md) plus owner-provided
+//                       shipping / duty / importer-margin rates and 1405 VAT; channel capacities await
+//                       engineering approval. The previous
 //                       owner-provided prices are kept in each tier's `internal.previousPrice`.
 //   software rates, complexity weights, volume bands, range margins, support rate
 //                    -> PROPOSED, awaiting owner approval (see _docs/PRICING-VERIFICATION.md)
@@ -20,25 +21,40 @@
 // =====================================================================================
 
 // ---------------------------------------------------------------- Hardware pricing policy
-// CCAI indicative hardware price = referenceCost × (1 + markup), rounded up to `rounding`.
-// referenceCost: manufacturer list price in USD for the reference configuration, EXCLUDING VAT /
-//   sales tax, shipping, import duty, insurance, local warranty handling and installation.
-// markup: NOT SET. Awaiting owner approval — never fill in a guessed value. While it is null the
-//   site shows the reference cost itself and labels it as such (priceBasis 'reference').
+// CCAI indicative hardware price = landed cost of the reference unit + importer margin (+ optional
+// extra CCAI markup), rounded up to `rounding`. Steps, each on the running total (Iranian customs practice):
+//   1. referenceCost      manufacturer list price, USD, excl. VAT / sales tax, shipping and duty
+//   2. + shipping         international freight + insurance          -> CIF value
+//   3. + customsDuty      import duty incl. the 1% Red Crescent levy, on CIF
+//   4. + vat              VAT on (CIF + duty)                         -> landed cost
+//   5. + importerMargin   importing company's profit on the landed cost
+//   6. + markup           optional extra CCAI margin (null = none)
+// Rates: owner-provided 2026-12-15 (duty chosen at the cautious end of the 4–15% range reported for
+// HS 8471 in 1405 — confirm the exact rate with a customs broker; VAT 10% per the 1405 budget circular).
 export const hardwarePolicy = {
   currency: 'USD',
   verifiedOn: '2026-12-15',
   referenceBasis: 'manufacturer list price, USD, excl. VAT/sales tax, shipping and import duty',
-  markup: null,                    // e.g. 0.2 for +20% — OWNER DECISION, see _docs/VERIFICATION-NEEDED.md
-  markupStatus: 'awaiting-owner-approval',
-  rounding: 10,                    // applied only when a markup is set
+  landedCost: {
+    shipping: 0.15,          // owner-provided
+    customsDuty: 0.15,       // owner-provided (cautious); customs broker to confirm for HS 8471.50
+    vat: 0.10,               // 1405 general VAT rate on imports (some sources report 12%; recheck yearly)
+    importerMargin: 0.15,    // owner-provided
+  },
+  ratesStatus: 'owner-provided-2026-12-15',
+  markup: null,              // optional extra CCAI margin on top of the importer margin — not set
+  markupStatus: 'none-requested',
+  rounding: 10,
 };
 
+// Multiplier from reference cost to price (before rounding): 1.15 × 1.15 × 1.10 × 1.15 = 1.6729625
+export const hardwareFactor = () => {
+  const c = hardwarePolicy.landedCost;
+  return (1 + c.shipping) * (1 + c.customsDuty) * (1 + c.vat) * (1 + c.importerMargin) * (1 + (hardwarePolicy.markup || 0));
+};
 const indicativePrice = (h) => {
   if (h.referenceCost == null) return null;               // project-dependent (Core)
-  const m = hardwarePolicy.markup;
-  if (m == null) return h.referenceCost;
-  return Math.ceil((h.referenceCost * (1 + m)) / hardwarePolicy.rounding) * hardwarePolicy.rounding;
+  return Math.ceil((h.referenceCost * hardwareFactor()) / hardwarePolicy.rounding) * hardwarePolicy.rounding;
 };
 
 // kind: 'edge' units process cameras on site; 'core' is central processing.
@@ -81,10 +97,10 @@ const hardwareTiers = [
 export const pricing = {
   version: '2026-12-15',
   approval: { hardware: 'proposed', software: 'proposed', support: 'proposed' },
-  // 'reference' while no owner-approved markup exists: public hardware prices are reference equipment prices.
-  hardwarePriceBasis: hardwarePolicy.markup == null ? 'reference' : 'ccai',
+  // 'landed': public hardware prices include shipping, customs duty, VAT and the importer margin.
+  hardwarePriceBasis: 'landed',
   hardwareFa: {
-    basisNote: 'قیمت سخت‌افزار بر پایه قیمت فهرست تجهیزات صنعتی معادل (دلار آمریکا، بررسی‌شده در آذر ۱۴۰۵) است و هزینه حمل، گمرک، مالیات و تأمین را شامل نمی‌شود؛ مبلغ نهایی سخت‌افزار در پیش‌فاکتور تعیین می‌شود.',
+    basisNote: 'قیمت سخت‌افزار بر پایه قیمت فهرست تجهیزات صنعتی معادل (دلار آمریکا، آذر ۱۴۰۵) است و حمل و بیمه بین‌المللی، حقوق ورودی گمرک، مالیات بر ارزش افزوده و سود واردکننده را شامل می‌شود. نرخ‌ها پیش از صدور پیش‌فاکتور به‌روز می‌شوند.',
     capacityNote: 'ظرفیت کانال هر واحد برآورد مهندسی است، نه نتیجه آزمون؛ با فرض جریان تحلیل حداکثر 1080p و پیش از قرارداد، روی رخدادهای انتخابی آزموده و تأیید می‌شود.',
     coreProject: 'وابسته به پروژه؛ پس از ارزیابی فنی',
   },
@@ -199,7 +215,7 @@ export const pricing = {
   ],
   excluded: [
     'دوربین، ضبط‌کننده (NVR/DVR)، کابل‌کشی و تجهیزات شبکه',
-    'مالیات و عوارض',
+    'مالیات و عوارض لایسنس نرم‌افزار و خدمات (مالیات و گمرک سخت‌افزار در قیمت آن آمده است)',
     'هزینه سفر و اقامت برای پروژه‌های خارج از تهران',
     'یکپارچه‌سازی با سامانه‌های شخص ثالث (گیت، نرم‌افزار حضور و غیاب، VMS و …)',
     'جمع‌آوری داده و آموزش مدل برای رخدادهای پروژه‌محور، اگر در ارزیابی فنی لازم شود',

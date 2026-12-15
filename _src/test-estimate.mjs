@@ -1,12 +1,13 @@
 // Arithmetic tests for the project estimator. Run: npm test
 import assert from 'node:assert/strict';
-import { pricing as cfg, publicPricing, hardwarePolicy } from './content/pricing.mjs';
+import { pricing as cfg, publicPricing, hardwarePolicy, hardwareFactor } from './content/pricing.mjs';
 import { estimate, edgeUnits, effectiveChannels, perChannelRate } from '../assets/js/estimate.js';
 
 let passed = 0;
 const t = (name, fn) => { try { fn(); passed++; console.log('  ok  ' + name); } catch (e) { console.error('  FAIL ' + name + '\n       ' + e.message); process.exitCode = 1; } };
 const units = (r) => r.hardware.lines.filter((l) => !l.optional).map((l) => `${l.count}x${l.name}`).join(' + ');
-const S = 999, M = 1299, L = 1749; // proposed reference prices (see _docs/INDUSTRIAL-HARDWARE-REFERENCE.md)
+// Proposed prices: reference $999 / $1,299 / $1,749 x 1.15 shipping x 1.15 duty x 1.10 VAT x 1.15 importer margin, rounded up to $10
+const S = 1680, M = 2180, L = 2930;
 const BASIC = ['intrusion-detection'];
 
 console.log('Hardware — Edge');
@@ -158,10 +159,14 @@ t('Hardware tiers are contiguous 1-4, 5-8, 9-16 and Core up to 48', () => {
   assert.deepEqual([s.minChannels, s.maxChannels, m.minChannels, m.maxChannels, l.minChannels, l.maxChannels, c.maxChannels], [1, 4, 5, 8, 9, 16, 48]);
   assert.deepEqual(cfg.hardware.map((h) => h.price), [S, M, L, null]);
 });
-t('No hidden markup: markup unset, every price equals its reference cost, basis labelled "reference"', () => {
-  assert.equal(hardwarePolicy.markup, null); assert.equal(hardwarePolicy.markupStatus, 'awaiting-owner-approval');
-  for (const h of cfg.hardware) assert.equal(h.price, h.referenceCost, h.id);
-  assert.equal(cfg.hardwarePriceBasis, 'reference');
+t('Hardware price = reference cost x documented landed-cost stack, nothing else', () => {
+  const c = hardwarePolicy.landedCost;
+  assert.deepEqual([c.shipping, c.customsDuty, c.vat, c.importerMargin], [0.15, 0.15, 0.10, 0.15]);
+  assert.equal(hardwarePolicy.markup, null);
+  assert.ok(Math.abs(hardwareFactor() - 1.15 * 1.15 * 1.10 * 1.15) < 1e-12);
+  for (const h of cfg.hardware.filter((x) => x.referenceCost != null)) assert.equal(h.price, Math.ceil(h.referenceCost * hardwareFactor() / 10) * 10, h.id);
+  assert.deepEqual(cfg.hardware.map((h) => h.referenceCost), [999, 1299, 1749, null]);
+  assert.equal(cfg.hardwarePriceBasis, 'landed');
 });
 t('Every tier carries traceability metadata (source, date, statuses, previous price)', () => {
   for (const h of cfg.hardware) {

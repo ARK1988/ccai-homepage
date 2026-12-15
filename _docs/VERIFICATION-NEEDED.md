@@ -68,9 +68,9 @@ See `DEMO-FORM-SETUP.md` and `DEMO-FORM-SPECIFICATION.md`.
 Research and sources: [INDUSTRIAL-HARDWARE-REFERENCE.md](INDUSTRIAL-HARDWARE-REFERENCE.md). Model: [PRICING-MODEL.md](PRICING-MODEL.md) §2. **Not deployed**; every item below needs a decision before merge.
 
 Owner decisions:
-- G1 Approve the proposed tier references and indicative prices: Edge S $999, Edge M $1,299, Edge L $1,749, replacing $650 / $1,800 / $3,500. Edge S goes **up**; Edge M and L go **down**.
-- G2 Hardware markup: set `hardwarePolicy.markup` (a fraction), or keep the reference prices. Until then the site shows «قیمت مرجع سخت‌افزار». Nothing was guessed.
-- G3 Decide how shipping, insurance, import duty, customs clearance, payment/transfer costs, local warranty/RMA handling, larger SSDs, AC cords and installation labour are covered: in the markup, as separate quotation lines, or as installation services. Not quantified anywhere.
+- G1 Approve the proposed prices: Edge S $1,680, Edge M $2,180, Edge L $2,930 (list price × 1.6729625), replacing $650 / $1,800 / $3,500. Edge S goes **up**; Edge M and L go **down**.
+- G2 ~~Markup~~ **Decided 2026-12-15:** shipping 15%, customs duty 15%, importer margin 15%, VAT 10%. Still open: have a customs broker confirm the duty rate for HS 8471.50, and confirm the VAT rate (10% vs the 12% some sources report).
+- G3 Not yet covered by the stack: payment / currency-transfer costs, local warranty/RMA handling, larger SSDs, AC cords and installation labour. Decide whether the 15% importer margin covers them.
 - G4 Core: accept "project-dependent" (no automatic Core hardware price), or approve a standard Core configuration and price. The previous $7,500 rack server is kept in `internal.previousPrice`, unused.
 - G5 Is showing reference-based hardware prices publicly acceptable at all? Alternative: show hardware as "from …" only, or only in quotations.
 - G6 Legal: export-control / sanctions and import compliance for this hardware's origin and supply route to Iran (not assessed).

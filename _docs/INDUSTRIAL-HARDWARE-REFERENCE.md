@@ -127,11 +127,11 @@ Proposed benchmark to replace the estimates (engineering):
 
 ## 7. Proposed tiers
 
-| Tier | Generic public name | Reference | Proposed indicative price (no markup) | Previous price | Alternatives (internal) |
+| Tier | Generic public name | Reference (list price) | Proposed price incl. shipping, duty, VAT, importer margin | Previous price | Alternatives (internal) |
 |---|---|---|---|---|---|
-| Edge S | Compact Industrial Edge Unit | HW-REF-03 | **$999** | $650 | HW-REF-02 ($899, 4 GB — only for single-event / very small sites, after benchmark); HW-REF-07 ($1,199, when the unit must power the cameras or store locally); HW-REF-13 ($1,299, outdoor IP66); HW-REF-11 (from $636.90, different software platform, see below) |
-| Edge M | Industrial Edge AI Computer | HW-REF-04 | **$1,299** | $1,800 | HW-REF-08 ($1,499, PoE / storage) |
-| Edge L | High-Performance Industrial Edge Unit | HW-REF-05 | **$1,749** | $3,500 | HW-REF-09 ($1,899, PoE / storage); HW-REF-12 ($2,299, outdoor IP66) |
+| Edge S | Compact Industrial Edge Unit | HW-REF-03 ($999) | **$1,680** | $650 | HW-REF-02 ($899, 4 GB — only for single-event / very small sites, after benchmark); HW-REF-07 ($1,199, when the unit must power the cameras or store locally); HW-REF-13 ($1,299, outdoor IP66); HW-REF-11 (from $636.90, different software platform, see below) |
+| Edge M | Industrial Edge AI Computer | HW-REF-04 ($1,299) | **$2,180** | $1,800 | HW-REF-08 ($1,499, PoE / storage) |
+| Edge L | High-Performance Industrial Edge Unit | HW-REF-05 ($1,749) | **$2,930** | $3,500 | HW-REF-09 ($1,899, PoE / storage); HW-REF-12 ($2,299, outdoor IP66) |
 | Core | Central AI Processing Unit | — | **project-dependent** | $7,500 | — |
 
 Why these references:
@@ -141,7 +141,11 @@ Why these references:
 - The RK3576 (HW-REF-01) and Raspberry-Pi/Hailo units (HW-REF-10, 11) run a **different AI software stack**. Using them requires porting and validating the CCAI pipeline, so they are documented as candidates, not as standard tiers. HW-REF-11 is notable because its 4 × 1080p30 figure matches the Edge S range; engineering should decide whether a lower-cost Edge S on that platform is worth the porting effort.
 - Assumption to confirm: that CCAI's current software targets the same processing family as HW-REF-02…05. This is inferred from the hardware names the site was required to remove. It is not documented in the repository.
 
-## 8. Markup and cost assumptions (none applied)
+## 8. Landed cost and margin
+
+Applied since the owner's decision of 2026-12-15 (see `PRICING-MODEL.md` §2 for the step table): shipping and insurance 15%, customs duty 15% (incl. Red Crescent levy), VAT 10%, importer margin 15%; total factor 1.6729625. Alternatives priced the same way: e.g. HW-REF-02 $899 → $1,510; HW-REF-07 $1,199 → $2,010; HW-REF-08 $1,499 → $2,510; HW-REF-09 $1,899 → $3,180; HW-REF-12 $2,299 → $3,850; HW-REF-13 $1,299 → $2,180.
+
+Earlier wording of this section, kept for the remaining items:
 
 `hardwarePolicy.markup` is `null` (`markupStatus: 'awaiting-owner-approval'`). Formula when it is set:
 
