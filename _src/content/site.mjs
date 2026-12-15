@@ -22,10 +22,8 @@ export const site = {
   foundedFa: '۱۳۹۷',
   // Existing order form (Google Forms) — preserved from the original site.
   orderForm: 'https://docs.google.com/forms/d/e/1FAIpQLSdR6o1UemzYiCWYuXqNb71hiKBjdGN9dy5qCgPms7ulKyF4gg/viewform?usp=preview',
-  // Same Google Form, opened pre-filled by the pricing calculator (the visitor submits it on Google's page).
-  // Field entry IDs read from the public form on 2026-12-15. If the form is edited, re-check them.
+  // Base link of the order form (used by npm run check to keep it out of demo CTAs).
   orderFormBase: 'https://docs.google.com/forms/d/e/1FAIpQLSdR6o1UemzYiCWYuXqNb71hiKBjdGN9dy5qCgPms7ulKyF4gg/viewform',
-  orderFormFields: { name: 'entry.270332419', phone: 'entry.1467213912', company: 'entry.1525645471', cameras: 'entry.1593534798', events: 'entry.1776598856', notes: 'entry.1336947431' },
   // Request a Demo form (Google Forms): the ONE place to connect it. See _docs/DEMO-FORM-SETUP.md.
   // Create the form from _docs/DEMO-FORM-SPECIFICATION.md, then paste its public link between the quotes,
   // in the form  https://docs.google.com/forms/d/e/<form id>/viewform
@@ -35,6 +33,10 @@ export const site = {
   demoForm: process.env.DEMO_FORM_URL || 'https://docs.google.com/forms/d/e/1FAIpQLSf5TJ71xrXO2umJwvWem-CP5dw4mGd02eEZoIz7r-6O0f-qPg/viewform',
   // Where every "request a demo" CTA on the site points: straight to the embedded published form on /demo/.
   // Derived from demoForm, so connecting/disconnecting the form changes every CTA at once.
+  // The pricing calculator opens the demo form pre-filled with these fields (the visitor completes and submits it
+  // on Google's page). Entry IDs read from the published form on 2026-12-15; if the form's questions change, re-check them.
+  // Consent questions are never pre-filled.
+  demoFormFields: { name: 'entry.427732958', email: 'entry.1048592776', phone: 'entry.1167163956', company: 'entry.1359903364', events: 'entry.1529082271', notes: 'entry.143345627' },
   get demoHref() { return this.demoForm ? '/demo/#demo-form' : '/demo/'; },
   logo: '/assets/img/logo-512.png',
   ogImage: '/assets/img/og-ccai.jpg',

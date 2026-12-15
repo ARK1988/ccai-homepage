@@ -76,6 +76,13 @@ for (const f of files) {
   const formIds = new Set([site.orderFormBase, site.demoForm].filter(Boolean).map((u) => u.match(/\/d\/e\/([^/]+)/)[1]));
   for (const m of html.matchAll(/docs\.google\.com\/forms\/d\/e\/([A-Za-z0-9_-]+)/g)) if (!formIds.has(m[1])) err(f, `unknown Google Form id ${m[1]} (only site.orderForm and site.demoForm are allowed)`);
   const demoTargets = new Set([site.demoHref, '#demo-form', ...(site.demoForm ? [site.demoForm + '?hl=fa'] : [])]);
+  // The pricing calculator's request hand-off must open the demo form, not the order form.
+  const cfg = html.match(/<script type="application\/json" id="pricing-config">([\s\S]*?)<\/script>/);
+  if (cfg && site.demoForm) {
+    const form = JSON.parse(cfg[1]).form || {};
+    if (form.base !== site.demoForm) err(f, `calculator hand-off opens ${form.base} instead of site.demoForm`);
+    if (!form.fields || !Object.values(form.fields).every((v) => /^entry\.\d+$/.test(v))) err(f, 'calculator hand-off fields must be Google Forms entry IDs');
+  }
   // Applies while the demo form is connected (with site.demoForm empty, /demo/ falls back to the order form).
   if (site.demoForm) for (const m of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
     const href = ((m[1].match(/\shref="([^"]*)"/) || [])[1] || '').replace(/&amp;/g, '&');

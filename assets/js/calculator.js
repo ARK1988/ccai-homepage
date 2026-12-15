@@ -1,6 +1,6 @@
 // CCAI pricing calculator UI. Engine: /assets/js/estimate.js (same file the Node tests run).
 // Config is embedded in the page as JSON (generated from _src/content/pricing.mjs).
-// Lead hand-off: opens the existing CCAI Google order form pre-filled in a new tab; nothing is
+// Lead hand-off: opens the CCAI demo request form (Google Forms) pre-filled in a new tab; nothing is
 // sent from this page and no success is claimed — the visitor submits on Google's page.
 (async () => {
   const root = document.getElementById('calc');
@@ -172,15 +172,15 @@
     q.set(f.name, name.value.trim());
     if ($('#l-phone').value.trim()) q.set(f.phone, $('#l-phone').value.trim().replace(/[^\d+]/g, ''));
     if ($('#l-company').value.trim()) q.set(f.company, $('#l-company').value.trim());
-    if (last && Number.isInteger(last.input.channels) && last.input.channels > 0) q.set(f.cameras, String(last.input.channels));
+    q.set(f.email, email.value.trim());
     if (last && last.input.events.length) q.set(f.events, last.input.events.map(evName).join('، '));
-    q.set(f.notes, `ایمیل: ${email.value.trim()}\n${summaryText()}`);
+    q.set(f.notes, summaryText());
     const url = `${FORM.base}?${q.toString()}`;
     const w = window.open(url, '_blank'); // no 'noopener' feature: it makes open() return null even on success
     if (w) w.opener = null;
-    st.innerHTML = `${w === null ? 'مرورگر باز شدن زبانه جدید را مسدود کرد. ' : 'فرم سفارش CCAI در زبانه جدید باز شد. '}
-      <strong>درخواست شما هنوز ارسال نشده است:</strong> در آن فرم اطلاعات را بررسی کنید، شماره تلفن را (اگر خالی است) وارد کنید و دکمه «ارسال» را بزنید.
-      ${w === null ? `<a href="${esc(url)}" target="_blank" rel="noopener">باز کردن فرم سفارش</a>` : ''}`;
+    st.innerHTML = `${w === null ? 'مرورگر باز شدن زبانه جدید را مسدود کرد. ' : 'فرم درخواست CCAI در زبانه جدید باز شد. '}
+      <strong>درخواست شما هنوز ارسال نشده است:</strong> در آن فرم اطلاعات را بررسی کنید، پرسش‌های باقی‌مانده (از جمله شماره موبایل، اگر خالی است) را کامل کنید و دکمه «ارسال» را بزنید.
+      ${w === null ? `<a href="${esc(url)}" target="_blank" rel="noopener">باز کردن فرم درخواست</a>` : ''}`;
   });
 
   render();

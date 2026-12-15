@@ -194,7 +194,7 @@ ${cta({ title: 'برآورد هزینه پروژه خودتان را ببینی�
 };
 
 // ================================================================ /pricing-calculator/
-const cfgJson = JSON.stringify({ pricing: P, form: { base: site.orderFormBase, fields: site.orderFormFields }, phone: site.phoneIntl }).replace(/</g, '\\u003c');
+const cfgJson = JSON.stringify({ pricing: P, form: { base: site.demoForm, fields: site.demoFormFields }, phone: site.phoneIntl }).replace(/</g, '\\u003c');
 
 const eventFieldsets = () => P.categories.map((c) => `
 <fieldset class="ev-group" data-cat="${c.id}">
@@ -265,8 +265,7 @@ const calcPage = {
     </div>
     <div class="lead-box" id="lead" hidden>
       <h2>درخواست پیش‌فاکتور دقیق</h2>
-      <p>مشخصات زیر همراه با برآورد شما در فرم سفارش CCAI (Google Forms) قرار می‌گیرد. فرم در زبانه جدید باز می‌شود و <strong>درخواست شما فقط پس از زدن دکمه «ارسال» در همان فرم ثبت می‌شود.</strong> فرم سفارش شماره تلفن را الزامی می‌داند.</p>
-      <p class="help">فقط دمو یا بررسی اولیه می‌خواهید؟ <a href="${site.demoHref}">فرم درخواست دمو</a> را تکمیل کنید.</p>
+      <p>مشخصات زیر همراه با برآورد شما در فرم درخواست CCAI (Google Forms) قرار می‌گیرد. فرم در زبانه جدید باز می‌شود؛ پرسش‌های باقی‌مانده را کامل کنید. <strong>درخواست شما فقط پس از زدن دکمه «ارسال» در همان فرم ثبت می‌شود.</strong> این فرم شماره موبایل را الزامی می‌داند. ثبت فرم درخواست پیگیری است، نه پیش‌فاکتور قطعی یا خرید.</p>
       <form id="lead-form" novalidate>
         <div class="lead-grid">
           <div><label for="l-name">نام و نام خانوادگی *</label><input id="l-name" name="name" required autocomplete="name"></div>
@@ -276,7 +275,7 @@ const calcPage = {
         </div>
         <p id="lead-err" class="field-err" aria-live="polite"></p>
         <div class="btn-row">
-          <button class="btn btn-primary" type="submit">ادامه در فرم سفارش ${icon('arrow')}</button>
+          <button class="btn btn-primary" type="submit">تکمیل اطلاعات درخواست ${icon('arrow')}</button>
           <button class="btn btn-outline" type="button" id="copy-summary">کپی خلاصه برآورد</button>
           <a class="btn btn-outline" href="tel:${site.phoneIntl}">${icon('phone')} تماس تلفنی</a>
         </div>
